@@ -1,6 +1,9 @@
 "use client";
 
 import FlipCard from "./flipcard";
+import sid from "../Assets/sid.png";
+import pid from "../Assets/pid.png";
+import schid from "../Assets/schid.png";
 
 const tgl = (v?: string) =>
   v
@@ -23,6 +26,7 @@ export default function BiodataCards({ mhs }: { mhs: any }) {
     {
       title: "Biodata Mahasiswa",
       bg: "#C8D8EE",
+      depan: sid.src,
       rows: [
         ["Nama", mhs.Nama],
         ["NIM", mhs.NIM],
@@ -35,6 +39,7 @@ export default function BiodataCards({ mhs }: { mhs: any }) {
     {
       title: "Biodata Orang Tua",
       bg: "#F3E3D0",
+      depan: pid.src,
       rows: [
         ["Nama Orang Tua", mhs.namaortu],
         ["Alamat", mhs.alamat],
@@ -43,6 +48,7 @@ export default function BiodataCards({ mhs }: { mhs: any }) {
     {
       title: "Biodata Sekolah",
       bg: "#E0DAF3",
+      depan: schid.src,
       rows: [
         ["Asal Sekolah", mhs.Sekolah],
         ["No. Ijazah", mhs.Ijazah],
@@ -61,10 +67,12 @@ export default function BiodataCards({ mhs }: { mhs: any }) {
           background={c.bg}
           color="#1a1a1a"
           front={
-            <div className="flex h-full flex-col items-center justify-center gap-2 p-6 text-center">
-              <h2 className="text-xl font-bold">{c.title}</h2>
-              <p className="text-xs opacity-60">Klik untuk membalik</p>
-            </div>
+            <img
+              src={c.depan}
+              alt={c.title}
+              draggable={false}
+              className="h-full w-full object-cover"
+            />
           }
           back={
             <div className="p-6">

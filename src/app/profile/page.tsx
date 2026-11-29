@@ -1,33 +1,37 @@
+"use client";
+
 import Link from "next/link";
-import connectDB from "@/lib/mongodb";
-import Mahasiswa from "@/models/mahasiswa";
-import KtmCard from "../components/ktmcard";
+import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
+import HoloKtm from "../components/holoktm";
 import ProfileShell from "../components/profileshell";
 
-export const dynamic = "force-dynamic";
+export default function ProfilePage() {
+  const { mhs, loading } = useMahasiswaAktif();
 
-const NIM_AKTIF = "2025535250166";
-
-export default async function ProfilePage() {
-  await connectDB();
-  const mhs = await Mahasiswa.findOne({ NIM: NIM_AKTIF }).lean();
+  if (loading) {
+    return (
+      <ProfileShell>
+        <p className="p-8">Memuat data mahasiswa...</p>
+      </ProfileShell>
+    );
+  }
 
   if (!mhs) {
-    return <p className="p-8">Data mahasiswa belum ada di database.</p>;
+    return (
+      <ProfileShell>
+        <p className="p-8">Data mahasiswa belum ada di database.</p>
+      </ProfileShell>
+    );
   }
 
   return (
     <ProfileShell>
-      <Link
-        href="/biodata"
-        className="block cursor-pointer transition hover:scale-[1.02]"
-      >
-        <KtmCard
+      <Link href="/biodata" className="block cursor-pointer">
+        <HoloKtm
           nama={mhs.Nama}
           prodi={mhs.Jurusan}
           fakultas={mhs.Fakultas}
           nim={mhs.NIM}
-          foto="/foto.jpg"
         />
       </Link>
     </ProfileShell>
