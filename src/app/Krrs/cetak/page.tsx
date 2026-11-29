@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "../../components/themeprovider";
+import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 
 interface Jadwal {
   sesi: number;
@@ -21,42 +22,76 @@ interface Course {
   jadwal: Jadwal[];
 }
 
-const STORAGE_KEY = "lintar-krrs-selected";
+interface Student {
+  NIM: string;
+  Nama: string;
+  Fakultas: string;
+  Jurusan: string;
+  ipk: number;
+  ips: number;
+  sks: number;
+}
 
 export default function CetakKrrs() {
   const router = useRouter();
   const { theme } = useTheme();
   const isDark = theme === "dark";
 
+  const { mhs, loading: mahasiswaLoading } = useMahasiswaAktif();
+
   const [courses, setCourses] = useState<Course[]>([]);
   const [selected, setSelected] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
-  const [student, setStudent] = useState({ NIM: "", Nama: "", });
+  const [student, setStudent] = useState<Student>({
+    NIM: "",
+    Nama: "",
+    Fakultas: "",
+    Jurusan: "",
+    ipk: 0,
+    ips: 0,
+    sks: 0,
+  });
 
   useEffect(() => {
+    if (mahasiswaLoading) return;
+
+    if (!mhs) {
+      setError("Data mahasiswa tidak ditemukan. Silakan login kembali.");
+      setLoaded(true);
+      return;
+    }
+
     async function loadData() {
       try {
-        const userData = localStorage.getItem("lintar-user");
+        const nim = mhs.NIM;
 
-        if (!userData) {
-          throw new Error("Data login mahasiswa tidak ditemukan");
-        }
+        const profileResponse = await fetch(
+          `/api/profile?nim=${encodeURIComponent(nim)}`
+        );
 
-        const user = JSON.parse(userData);
+        const profileResult = await profileResponse.json();
 
-        if (!user.NIM || !user.Nama) {
-          throw new Error("Identitas mahasiswa tidak lengkap");
+        if (!profileResponse.ok) {
+          throw new Error(
+            profileResult.error || "Gagal mengambil data mahasiswa."
+          );
         }
 
         setStudent({
-          NIM: user.NIM,
-          Nama: user.Nama,
+          NIM: profileResult.NIM || nim,
+          Nama: profileResult.Nama || mhs.Nama || "",
+          Fakultas: profileResult.Fakultas || "",
+          Jurusan: profileResult.Jurusan || "",
+          ipk: profileResult.ipk ?? 0,
+          ips: profileResult.ips ?? 0,
+          sks: profileResult.sks ?? 0,
         });
 
-        const nim = user.NIM;
+        const krrsResponse = await fetch(
+          `/api/krrs?nim=${encodeURIComponent(nim)}`
+        );
 
-        const krrsResponse = await fetch(`/api/krrs?nim=${nim}`);
         const krrsResult = await krrsResponse.json();
 
         if (!krrsResponse.ok || !krrsResult.success) {
@@ -71,8 +106,11 @@ export default function CetakKrrs() {
           return;
         }
 
-        const selectedCodes: string[] =
-          krrsResult.data.mataKuliah;
+        const selectedCodes: string[] = Array.isArray(
+          krrsResult.data.mataKuliah
+        )
+          ? krrsResult.data.mataKuliah
+          : [];
 
         setSelected(selectedCodes);
 
@@ -86,12 +124,13 @@ export default function CetakKrrs() {
         }
 
         setCourses(result.data);
-
       } catch (err) {
         console.error("Gagal memuat data cetak KRRS:", err);
 
         setError(
-          "Gagal mengambil data KRRS. Silakan muat ulang halaman."
+          err instanceof Error
+            ? err.message
+            : "Gagal mengambil data KRRS. Silakan muat ulang halaman."
         );
       } finally {
         setLoaded(true);
@@ -99,7 +138,7 @@ export default function CetakKrrs() {
     }
 
     loadData();
-  }, []);
+  }, [mhs, mahasiswaLoading]);
 
   const selectedCourses = courses.filter((course) =>
     selected.includes(course.kode)
@@ -257,9 +296,15 @@ export default function CetakKrrs() {
                 </div>
 
                 <div className="grid grid-cols-[100px_10px_1fr]">
+                  <span className="whitespace-nowrap">Fakultas</span>
+                  <span>:</span>
+                  <span>{student.Fakultas || "-"}</span>
+                </div>
+
+                <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">IPS Terakhir</span>
                   <span>:</span>
-                  <span>4.0</span>
+                  <span>{student.ips.toFixed(2)}</span>
                 </div>
               </div>
 
@@ -267,28 +312,29 @@ export default function CetakKrrs() {
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">SKS Kumulatif</span>
                   <span>:</span>
-                  <span>40</span>
+                  <span>{student.sks}</span>
                 </div>
 
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">IPK</span>
                   <span>:</span>
-                  <span>4.0</span>
+                  <span>{student.ipk.toFixed(2)}</span>
                 </div>
 
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">Program Studi</span>
                   <span>:</span>
-                  <span>Teknik Informatika</span>
+                  <span>{student.Jurusan || "-"}</span>
                 </div>
               </div>
             </div>
 
             <div
-              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${isValid
-                ? "border-green-200 bg-green-50 text-green-700"
-                : "border-red-200 bg-red-50 text-red-700"
-                }`}
+              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${
+                isValid
+                  ? "border-green-200 bg-green-50 text-green-700"
+                  : "border-red-200 bg-red-50 text-red-700"
+              }`}
             >
               {isValid
                 ? `KRRS valid: ${totalCredits} SKS.`
@@ -427,10 +473,11 @@ export default function CetakKrrs() {
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row print:hidden">
           <button
             onClick={() => router.push("/krrs/sementara")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
-              ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
-              : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-              }`}
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
+              isDark
+                ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
+                : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
+            }`}
           >
             ← Kembali ke KRRS Sementara
           </button>
