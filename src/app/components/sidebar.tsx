@@ -19,7 +19,7 @@ const sidebar: Side[] = [
     icon: "fa-solid fa-tachograph-digital",
   },
   { label: "Profile", href: "/profile", icon: "fa-regular fa-circle-user" },
-  { label: "KRRS", href: "/krrs", icon: "fa-solid fa-book-open" },
+  { label: "KRRS", href: "/Krrs", icon: "fa-solid fa-book-open" },
   { label: "Katalog", href: "/katalog", icon: "fa-solid fa-book" },
   { label: "KHS", href: "/KHS", icon: "fa-regular fa-id-card" },
   { label: "Transkrip", href: "/Transkrip", icon: "fa-solid fa-file-lines" },
