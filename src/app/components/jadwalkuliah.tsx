@@ -73,20 +73,36 @@ export default function JadwalKuliah() {
         const fetchData = async () => {
             try {
                 setLoading(true);
+                const userData = localStorage.getItem("lintar-user");
 
-                const [resMatakuliah, resDosen] = await Promise.all([
-                    fetch("/api/matakuliah"),
+                if (!userData) {
+                    throw new Error("Data mahasiswa tidak ditemukan. Silakan login kembali.");
+                }
+
+                const user = JSON.parse(userData);
+                const nim = user.NIM;
+
+                if (!nim) {
+                    throw new Error("NIM mahasiswa tidak ditemukan.");
+                }
+
+                const [resJadwal, resDosen] = await Promise.all([
+                    fetch(`/api/jadwal-mahasiswa?nim=${nim}`),
                     fetch("/api/dosen"),
                 ]);
 
-                if (!resMatakuliah.ok || !resDosen.ok) {
+                if (!resJadwal.ok || !resDosen.ok) {
                     throw new Error("Gagal mengambil data dari API");
                 }
 
-                const dataMatakuliah = await resMatakuliah.json();
+                const dataJadwal = await resJadwal.json();
                 const dataDosen = await resDosen.json();
 
-                const daftarMatakuliah: Matakuliah[] = dataMatakuliah.data;
+                if (!dataJadwal.success || !dataDosen.success) {
+                    throw new Error("Data API tidak berhasil dimuat");
+                }
+
+                const daftarMatakuliah: Matakuliah[] = dataJadwal.data;
                 const daftarDosen: Dosen[] = dataDosen.data;
 
                 const jadwalGabungan: Jadwal[] = daftarMatakuliah.flatMap(
@@ -127,6 +143,7 @@ export default function JadwalKuliah() {
 
         fetchData();
     }, []);
+
     const kelasTersedia = Array.from(
         new Set(dataJadwal.map((jadwal) => jadwal.kelas))
     ).sort();
@@ -171,14 +188,12 @@ export default function JadwalKuliah() {
             {!loading && !error && (
                 <>
 
-                    {/* Header */}
                     <div className="rounded-lg bg-[#3E3636] px-4 py-3 text-white dark:bg-[#222831]">
                         <h2 className="text-sm font-bold tracking-wide">
                             AKADEMIK - JADWAL KULIAH
                         </h2>
                     </div>
 
-                    {/* Judul */}
                     <div>
                         <h3 className="text-2xl font-bold text-foreground">
                             Jadwal Mata Kuliah
@@ -189,10 +204,8 @@ export default function JadwalKuliah() {
                         </p>
                     </div>
 
-                    {/* Ringkasan */}
                     <div className="grid grid-cols-2 gap-3">
 
-                        {/* Total Jadwal */}
                         <motion.div
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -218,7 +231,6 @@ export default function JadwalKuliah() {
                             </motion.p>
                         </motion.div>
 
-                        {/* Hari Perkuliahan */}
                         <motion.div
                             initial={{ opacity: 0, y: 15 }}
                             animate={{ opacity: 1, y: 0 }}
@@ -246,7 +258,6 @@ export default function JadwalKuliah() {
 
                     </div>
 
-                    {/* Filter */}
                     <div className="grid grid-cols-1 gap-3 rounded-xl border border-border-color bg-surface p-4 sm:grid-cols-2">
                         <div>
                             <label className="mb-2 block text-sm font-semibold text-foreground">
@@ -283,7 +294,6 @@ export default function JadwalKuliah() {
                         </div>
                     </div>
 
-                    {/* Daftar Jadwal Per Hari */}
                     <div className="space-y-4">
                         <div>
                             <h3 className="text-lg font-bold text-foreground">

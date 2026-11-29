@@ -37,15 +37,27 @@ export default function CetakKrrs() {
   useEffect(() => {
     async function loadData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const nim = "535250161";
 
-        if (saved) {
-          const parsed = JSON.parse(saved);
+        const krrsResponse = await fetch(`/api/krrs?nim=${nim}`);
+        const krrsResult = await krrsResponse.json();
 
-          if (Array.isArray(parsed)) {
-            setSelected(parsed);
-          }
+        if (!krrsResponse.ok || !krrsResult.success) {
+          throw new Error(
+            krrsResult.message || "Gagal mengambil data KRRS."
+          );
         }
+
+        if (!krrsResult.data) {
+          setSelected([]);
+          setCourses([]);
+          return;
+        }
+
+        const selectedCodes: string[] =
+          krrsResult.data.mataKuliah;
+
+        setSelected(selectedCodes);
 
         const response = await fetch("/api/matakuliah");
         const result = await response.json();
@@ -57,6 +69,7 @@ export default function CetakKrrs() {
         }
 
         setCourses(result.data);
+
       } catch (err) {
         console.error("Gagal memuat data cetak KRRS:", err);
 
@@ -255,11 +268,10 @@ export default function CetakKrrs() {
             </div>
 
             <div
-              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${
-                isValid
+              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${isValid
                   ? "border-green-200 bg-green-50 text-green-700"
                   : "border-red-200 bg-red-50 text-red-700"
-              }`}
+                }`}
             >
               {isValid
                 ? `KRRS valid: ${totalCredits} SKS.`
@@ -398,11 +410,10 @@ export default function CetakKrrs() {
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row print:hidden">
           <button
             onClick={() => router.push("/krrs/sementara")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
-              isDark
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
                 ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
                 : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-            }`}
+              }`}
           >
             ← Kembali ke KRRS Sementara
           </button>

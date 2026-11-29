@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -37,6 +36,7 @@ export default function Krrs() {
   const [error, setError] = useState("");
   const [loaded, setLoaded] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     async function fetchCourses() {
@@ -182,7 +182,8 @@ export default function Krrs() {
     });
   }
 
-  function continueToSummary() {
+
+  async function continueToSummary() {
     setError("");
 
     if (totalCredits < MIN_CREDITS) {
@@ -201,13 +202,51 @@ export default function Krrs() {
       return;
     }
 
-    localStorage.setItem(
-      STORAGE_KEY,
-      JSON.stringify(selected)
-    );
+    try {
+      setSaving(true);
 
-    router.push("/krrs/sementara");
+      const response = await fetch("/api/krrs", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          nim: "535250161",
+          mataKuliah: selected,
+          semester: "Ganjil 2026/2027",
+        }),
+      });
+
+      const result = await response.json();
+
+      if (!response.ok || !result.success) {
+        throw new Error(
+          result.message || "Gagal menyimpan KRRS."
+        );
+      }
+
+      // Simpan LocalStorage sebagai backup sementara
+      localStorage.setItem(
+        STORAGE_KEY,
+        JSON.stringify(selected)
+      );
+
+      // Jika berhasil, lanjut ke KRRS sementara
+      router.push("/krrs/sementara");
+
+    } catch (err) {
+      console.error("Gagal menyimpan KRRS:", err);
+
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Gagal menyimpan KRRS ke database."
+      );
+    } finally {
+      setSaving(false);
+    }
   }
+
 
   return (
     <main
@@ -367,11 +406,10 @@ export default function Krrs() {
                             onChange={() =>
                               toggleCourse(course.kode)
                             }
-                            className={`h-4 w-4 rounded ${
-                              isDark
-                                ? "accent-[#2F578A]"
-                                : "accent-[#D72323]"
-                            }`}
+                            className={`h-4 w-4 rounded ${isDark
+                              ? "accent-[#2F578A]"
+                              : "accent-[#D72323]"
+                              }`}
                           />
                         </td>
 
@@ -440,11 +478,10 @@ export default function Krrs() {
           {error && courses.length > 0 && (
             <div
               role="alert"
-              className={`mx-5 mt-4 rounded-lg border px-4 py-3 text-sm ${
-                isDark
-                  ? "border-red-400/30 bg-red-400/10 text-red-300"
-                  : "border-red-200 bg-red-50 text-red-700"
-              }`}
+              className={`mx-5 mt-4 rounded-lg border px-4 py-3 text-sm ${isDark
+                ? "border-red-400/30 bg-red-400/10 text-red-300"
+                : "border-red-200 bg-red-50 text-red-700"
+                }`}
             >
               {error}
             </div>
@@ -468,9 +505,8 @@ export default function Krrs() {
             </div>
 
             <div
-              className={`mb-5 h-2 overflow-hidden rounded-full ${
-                isDark ? "bg-white/10" : "bg-black/10"
-              }`}
+              className={`mb-5 h-2 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-black/10"
+                }`}
             >
               <div
                 className="h-full rounded-full transition-all duration-300"
@@ -490,7 +526,7 @@ export default function Krrs() {
               <button
                 type="button"
                 onClick={continueToSummary}
-                disabled={!loaded || loading}
+                disabled={!loaded || loading || saving}
                 className="rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                 style={{
                   backgroundColor: isDark
@@ -498,7 +534,9 @@ export default function Krrs() {
                     : "#D72323",
                 }}
               >
-                Lanjutkan ke KRRS Sementara →
+                {saving
+                  ? "Menyimpan KRRS..."
+                  : "Lanjutkan ke KRRS Sementara →"}
               </button>
             </div>
           </div>
