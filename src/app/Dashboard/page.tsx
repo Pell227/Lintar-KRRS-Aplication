@@ -116,13 +116,16 @@ export default function Dashboard() {
       fetch(`/api/dosenpembimbing/${nim}`).then((res) =>
         res.ok ? res.json() : null,
       ),
+      fetch(`/api/khs?nim=${nim}`).then((res) => 
+        res.ok ? res.json() : null,
+      ),
     ])
-      .then(([dashData, jadwalData, dosenData]) => {
+      .then(([dashData, jadwalData, dosenData, khsData]) => {
         if (dashData?.akademik) {
           setAkademik({
             ipk: dashData.akademik.ipk ?? 0,
             ips: dashData.akademik.ips ?? 0,
-            sks: dashData.akademik.sks ?? 0,
+            sks: khsData?.[0]?.kreditDiperoleh ?? 0,
             kehadiran: dashData.akademik.kehadiran ?? 0,
           });
         }
