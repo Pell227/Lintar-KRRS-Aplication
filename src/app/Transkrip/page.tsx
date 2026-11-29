@@ -81,7 +81,7 @@ export default function TranskripPage() {
 
   const totalSks = courses.reduce((total, c) => total + c.sks, 0);
   const totalBobot = courses.reduce((total, c) => total + bobotKualitas(c), 0);
-  const ipk = totalSks ? totalBobot / totalSks : 0;
+  const ipk = semesters[0].ipk;
 
   return (
     <div className="p-12 md:p-8 text-foreground">
