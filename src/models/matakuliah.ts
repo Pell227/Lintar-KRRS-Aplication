@@ -22,6 +22,9 @@ const matakuliahSchema = new mongoose.Schema(
       enum: ["Wajib", "Pilihan"],
       required: true,
     },
+
+    idDosen: { type: String, trim: true, default: "" },
+
     jadwal: {
       type: [jadwalSchema],
       default: [],
