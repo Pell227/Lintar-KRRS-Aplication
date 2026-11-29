@@ -21,8 +21,6 @@ interface Course {
   jadwal: Jadwal[];
 }
 
-const STORAGE_KEY = "lintar-krrs-selected";
-
 export default function KrrsSementara() {
   const router = useRouter();
   const { theme } = useTheme();
@@ -33,25 +31,40 @@ export default function KrrsSementara() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+
   useEffect(() => {
     async function loadData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        // 1. Ambil data KRRS berdasarkan NIM
+        const krrsResponse = await fetch(
+          "/api/krrs?nim=535250161"
+        );
 
-        if (!saved) {
+        const krrsResult = await krrsResponse.json();
+
+        if (!krrsResponse.ok || !krrsResult.success) {
+          throw new Error(
+            krrsResult.message || "Gagal mengambil data KRRS."
+          );
+        }
+
+        // 2. Jika mahasiswa belum memiliki KRRS
+        if (
+          !krrsResult.data ||
+          !Array.isArray(krrsResult.data.mataKuliah)
+        ) {
           setSelected([]);
+          setCourses([]);
           return;
         }
 
-        const parsed = JSON.parse(saved);
+        // 3. Ambil daftar kode mata kuliah dari MongoDB
+        const savedCourses: string[] =
+          krrsResult.data.mataKuliah;
 
-        if (!Array.isArray(parsed)) {
-          setSelected([]);
-          return;
-        }
+        setSelected(savedCourses);
 
-        setSelected(parsed);
-
+        // 4. Ambil detail semua mata kuliah
         const response = await fetch("/api/matakuliah");
 
         const result = await response.json();
@@ -62,6 +75,7 @@ export default function KrrsSementara() {
           );
         }
 
+        // 5. Simpan seluruh data mata kuliah
         setCourses(result.data);
       } catch (err) {
         console.error("Gagal memuat KRRS:", err);
@@ -76,6 +90,7 @@ export default function KrrsSementara() {
 
     loadData();
   }, []);
+
 
   const selectedCourses = courses.filter((course) =>
     selected.includes(course.kode)
@@ -361,11 +376,10 @@ export default function KrrsSementara() {
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row">
           <button
             onClick={() => router.push("/krrs")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
-              isDark
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
                 ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
                 : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-            }`}
+              }`}
           >
             ← Kembali untuk Mengubah KRRS
           </button>
