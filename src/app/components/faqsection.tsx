@@ -47,33 +47,22 @@ export default function FAQAccordion() {
   // Loading state
   if (loading) {
     return (
-      <div className="py-10 text-center text-foreground/70">
-        Memuat FAQ...
-      </div>
+      <div className="py-10 text-center text-foreground/70">Memuat FAQ...</div>
     );
   }
 
-  // Error state
   if (error) {
-    return (
-      <div className="py-10 text-center text-red-500">
-        {error}
-      </div>
-    );
+    return <div className="py-10 text-center text-red-500">{error}</div>;
   }
 
-  // Group FAQ berdasarkan kategori
-  const groupedFAQ = faqData.reduce<Record<string, FAQ[]>>(
-    (groups, faq) => {
-      if (!groups[faq.kategori]) {
-        groups[faq.kategori] = [];
-      }
+  const groupedFAQ = faqData.reduce<Record<string, FAQ[]>>((groups, faq) => {
+    if (!groups[faq.kategori]) {
+      groups[faq.kategori] = [];
+    }
 
-      groups[faq.kategori].push(faq);
-      return groups;
-    },
-    {}
-  );
+    groups[faq.kategori].push(faq);
+    return groups;
+  }, {});
 
   return (
     <div className="space-y-8">

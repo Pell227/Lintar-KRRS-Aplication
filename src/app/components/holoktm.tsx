@@ -16,6 +16,7 @@ type Props = {
 export default function HoloKtm(props: Props) {
   const sumber = useRef<HTMLDivElement>(null);
   const [gambar, setGambar] = useState<string>();
+  const [lebar, setLebar] = useState<number>(819);
 
   useEffect(() => {
     const el = sumber.current;
@@ -33,7 +34,10 @@ export default function HoloKtm(props: Props) {
     );
 
     tunggu
-      .then(() => toPng(el, { pixelRatio: 1.5, skipFonts: true }))
+      .then(() => {
+        if (!batal && el.offsetWidth) setLebar(el.offsetWidth);
+        return toPng(el, { pixelRatio: 1.5, skipFonts: true });
+      })
       .then((url) => {
         if (!batal) setGambar(url);
       })
@@ -64,11 +68,13 @@ export default function HoloKtm(props: Props) {
         <HoloCard
           image={gambar}
           alt={`KTM ${props.nama ?? ""}`}
-          width={819}
+          width={lebar}
           radius={16}
           preset="rainbow"
-          intensity={0}
-          edgeSparkle={0}
+          intensity={0.7}
+          edgeSparkle={0.6}
+          frame={0}
+          hoverScale={1}
           idle={false}
         />
       ) : (

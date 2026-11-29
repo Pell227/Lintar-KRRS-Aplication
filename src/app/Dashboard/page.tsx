@@ -1,13 +1,8 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import {
-  dataMahasiswa,
-  dataAkademik,
-  dataPengumuman,
-  dataJadwal,
-  dataDosenPa,
-} from "../data/datadash";
+import { dataDosenPa } from "../data/datadash";
 
 import book from "../Assets/book.png";
 import profile from "../Assets/profile.jpg";
@@ -22,9 +17,123 @@ const warna = [
 
 const hariKal = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
+interface AkademikState {
+  ipk: number;
+  ips: number;
+  sks: number;
+  kehadiran: number;
+}
+
+interface SesiJadwal {
+  sesi: number;
+  hari: string;
+  mulai: string;
+  selesai: string;
+  ruang: string;
+}
+
+interface MatakuliahApi {
+  _id: string;
+  kode: string;
+  nama: string;
+  kelas: string;
+  jadwal: SesiJadwal[];
+}
+
+interface JadwalItem {
+  id: string;
+  kode: string;
+  matkul: string;
+  hari: string;
+  jam: string;
+  ruang: string;
+  sesi: number;
+  kelas: string;
+}
+
+interface PengumumanItem {
+  _id?: string;
+  id?: string;
+  Judul?: string;
+  Tanggal?: string;
+  Isi?: string;
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const { mhs, loading } = useMahasiswaAktif();
+
+  const [akademik, setAkademik] = useState<AkademikState>({
+    ipk: 0,
+    ips: 0,
+    sks: 0,
+    kehadiran: 0,
+  });
+  const [jadwal, setJadwal] = useState<JadwalItem[]>([]);
+  const [pengumuman, setPengumuman] = useState<PengumumanItem[]>([]);
+  const [loadingDash, setLoadingDash] = useState(true);
+  const [loadingPengumuman, setLoadingPengumuman] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/pengumuman")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : [];
+        setPengumuman(list.slice(0, 3));
+      })
+      .finally(() => setLoadingPengumuman(false));
+  }, []);
+
+  useEffect(() => {
+    if (!mhs?.NIM) return;
+
+    const nim = encodeURIComponent(mhs.NIM);
+    setLoadingDash(true);
+
+    Promise.all([
+      fetch(`/api/dashboard?nim=${nim}`).then((res) =>
+        res.ok ? res.json() : null,
+      ),
+      fetch(`/api/jadwal-mahasiswa?nim=${nim}`).then((res) =>
+        res.ok ? res.json() : null,
+      ),
+    ])
+      .then(([dashData, jadwalData]) => {
+        if (dashData?.akademik) {
+          setAkademik({
+            ipk: dashData.akademik.ipk ?? 0,
+            ips: dashData.akademik.ips ?? 0,
+            sks: dashData.akademik.sks ?? 0,
+            kehadiran: dashData.akademik.kehadiran ?? 0,
+          });
+        }
+
+        if (jadwalData?.success && Array.isArray(jadwalData.data)) {
+          const daftarMk: MatakuliahApi[] = jadwalData.data;
+          const gabungan: JadwalItem[] = daftarMk.flatMap((mk) =>
+            (mk.jadwal ?? []).map((sesi, idx) => ({
+              id: `${mk._id}-${sesi.sesi}-${idx}`,
+              kode: mk.kode,
+              matkul: mk.nama,
+              hari: sesi.hari,
+              jam: `${sesi.mulai} - ${sesi.selesai}`,
+              ruang: sesi.ruang,
+              sesi: sesi.sesi,
+              kelas: mk.kelas,
+            })),
+          );
+          setJadwal(gabungan);
+        } else {
+          setJadwal([]);
+        }
+      })
+      .finally(() => setLoadingDash(false));
+  }, [mhs?.NIM]);
+
   const now = new Date();
   const tahun = now.getFullYear();
   const bulan = now.getMonth();
@@ -40,21 +149,63 @@ export default function Dashboard() {
     year: "numeric",
     timeZone: "Asia/Jakarta",
   });
+
+  const namaHariIni = now.toLocaleDateString("id-ID", {
+    weekday: "long",
+    timeZone: "Asia/Jakarta",
+  });
+
+  const jadwalHariIni = jadwal
+    .filter((j) => j.hari?.trim().toLowerCase() === namaHariIni.toLowerCase())
+    .sort((a, b) => a.jam.localeCompare(b.jam));
+
+  const besok = new Date(now);
+  besok.setDate(now.getDate() + 1);
+  const namaHariBesok = besok.toLocaleDateString("id-ID", {
+    weekday: "long",
+    timeZone: "Asia/Jakarta",
+  });
+  const tanggalBesok = besok.toLocaleDateString("id-ID", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "Asia/Jakarta",
+  });
+
+  const jadwalBesok = jadwal
+    .filter((j) => j.hari?.trim().toLowerCase() === namaHariBesok.toLowerCase())
+    .sort((a, b) => a.jam.localeCompare(b.jam));
+
   const kosong = new Date(tahun, bulan, 1).getDay();
   const jumlahHari = new Date(tahun, bulan + 1, 0).getDate();
   const sel = [
     ...Array(kosong).fill(null),
     ...Array.from({ length: jumlahHari }, (_, i) => i + 1),
   ];
+
   const { theme } = useTheme();
   const isDark = theme === "dark";
   const gradient = isDark
     ? "linear-gradient(to right, #82adca, #074a76)"
     : "linear-gradient(to right, #D72323, #F5EFE1)";
-  const textColor = isDark ? "text-white" : "text-white";
+  const textColor = "text-white";
   const borderColor = isDark ? "border-white/40" : "border-black/20";
   const innerBg = isDark ? "bg-white/10 text-white" : "bg-white text-black";
   const subText = isDark ? "text-white/60" : "text-black/60";
+
+  const isLoadingAll = loading || loadingDash;
+
+  const formatTanggalPengumuman = (tgl?: string) => {
+    if (!tgl) return "-";
+    const parsed = new Date(tgl);
+    if (Number.isNaN(parsed.getTime())) return tgl;
+    return parsed.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
@@ -65,12 +216,12 @@ export default function Dashboard() {
         >
           <div>
             <h1 className="font-serif text-3xl font-normal tracking-wide uppercase">
-              WELCOME BACK,{" "}
-              {loading ? "..." : (mhs?.Nama ?? dataMahasiswa.Nama)}!
+              WELCOME BACK, {loading ? "..." : (mhs?.Nama ?? "-")}!
             </h1>
             <p className="mt-1 font-serif text-sm opacity-80">
-              {mhs?.NIM ?? dataMahasiswa.NIM} ·{" "}
-              {mhs?.Jurusan ?? dataMahasiswa.Prodi}
+              {loading
+                ? "Memuat data..."
+                : `${mhs?.NIM ?? "-"} · ${mhs?.Jurusan ?? "-"}`}
             </p>
           </div>
           <img
@@ -101,7 +252,9 @@ export default function Dashboard() {
                 transform: "translateY(-50%)",
               }}
             />
-            <p className="text-xl font-semibold">{dataAkademik.ipk}</p>
+            <p className="text-xl font-semibold">
+              {isLoadingAll ? "..." : akademik.ipk}
+            </p>
           </div>
 
           <div
@@ -118,7 +271,9 @@ export default function Dashboard() {
                 transform: "translateY(-50%)",
               }}
             />
-            <p className="text-xl font-semibold">{dataAkademik.ips}</p>
+            <p className="text-xl font-semibold">
+              {isLoadingAll ? "..." : akademik.ips}
+            </p>
           </div>
 
           <div
@@ -135,7 +290,9 @@ export default function Dashboard() {
                 transform: "translateY(-50%)",
               }}
             />
-            <p className="text-xl font-semibold">{dataAkademik.sks}</p>
+            <p className="text-xl font-semibold">
+              {isLoadingAll ? "..." : akademik.sks}
+            </p>
           </div>
 
           <div
@@ -152,7 +309,9 @@ export default function Dashboard() {
                 transform: "translateY(-50%)",
               }}
             />
-            <p className="text-xl font-semibold">{dataAkademik.kehadiran}%</p>
+            <p className="text-xl font-semibold">
+              {isLoadingAll ? "..." : `${akademik.kehadiran}%`}
+            </p>
           </div>
         </div>
 
@@ -200,26 +359,82 @@ export default function Dashboard() {
             <div className={`rounded-xl p-4 ${innerBg}`}>
               <div className="mb-2 flex items-center justify-between text-xs">
                 <span>{tanggalPanjang}</span>
-                <span className="underline">Lihat semua</span>
+                <button
+                  type="button"
+                  onClick={() => router.push("/akademik")}
+                  className="cursor-pointer underline"
+                >
+                  Lihat semua
+                </button>
               </div>
 
+              {isLoadingAll ? (
+                <p className={`py-4 text-center text-xs ${subText}`}>
+                  Memuat jadwal...
+                </p>
+              ) : jadwalHariIni.length === 0 ? (
+                <p className={`py-4 text-center text-xs ${subText}`}>
+                  Tidak ada jadwal kuliah hari ini ({namaHariIni}).
+                </p>
+              ) : (
+                <ul>
+                  {jadwalHariIni.map((j) => (
+                    <li
+                      key={j.id}
+                      className={`flex gap-3 border-t py-2 text-xs first:border-t-0 ${isDark ? "border-white/20" : ""}`}
+                    >
+                      <span className="w-20 shrink-0">{j.jam}</span>
+                      <div>
+                        <p className="font-semibold">{j.matkul}</p>
+                        <p className={subText}>
+                          {j.hari} · {j.ruang}
+                        </p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
+        </div>
+
+        <div
+          className={`rounded-2xl p-4 border-solid border-2 ${borderColor} ${textColor}`}
+          style={{ background: gradient }}
+        >
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="font-serif text-xl uppercase">Jadwal Besok</h2>
+            <span className="text-xs opacity-90">{tanggalBesok}</span>
+          </div>
+          <div className={`rounded-xl p-4 ${innerBg}`}>
+            {isLoadingAll ? (
+              <p className={`py-4 text-center text-xs ${subText}`}>
+                Memuat jadwal besok...
+              </p>
+            ) : jadwalBesok.length === 0 ? (
+              <p className={`py-4 text-center text-xs ${subText}`}>
+                Tidak ada jadwal kuliah besok ({namaHariBesok}).
+              </p>
+            ) : (
               <ul>
-                {dataJadwal.map((j) => (
+                {jadwalBesok.map((j) => (
                   <li
-                    key={j.kodemat}
-                    className={`flex gap-3 border-t py-2 text-xs first:border-t-0 ${isDark ? "border-white/20" : ""}`}
+                    key={j.id}
+                    className={`flex items-center justify-between gap-3 border-t py-2.5 text-xs first:border-t-0 ${isDark ? "border-white/20" : ""}`}
                   >
-                    <span className="w-20 shrink-0">{j.jam}</span>
-                    <div>
-                      <p className="font-semibold">{j.matkul}</p>
-                      <p className={subText}>
-                        {j.hari} · Ruang {j.ruang}
-                      </p>
+                    <div className="flex gap-3">
+                      <span className="w-24 shrink-0 font-medium">{j.jam}</span>
+                      <div>
+                        <p className="font-semibold">{j.matkul}</p>
+                        <p className={subText}>
+                          Sesi {j.sesi} · {j.ruang} · Kelas {j.kelas}
+                        </p>
+                      </div>
                     </div>
                   </li>
                 ))}
               </ul>
-            </div>
+            )}
           </div>
         </div>
       </div>
@@ -233,10 +448,10 @@ export default function Dashboard() {
             className="flex items-center justify-center rounded-full bg-slate-700 font-serif text-3xl text-white"
             style={{ width: 80, height: 80 }}
           >
-            <img src={profile.src} className="rounded-full"></img>
+            <img src={profile.src} alt="Profile" className="rounded-full" />
           </div>
           <p className="mt-1 font-serif text-lg">
-            {loading ? "..." : (mhs?.Nama ?? dataMahasiswa.Nama)}
+            {loading ? "..." : (mhs?.Nama ?? "-")}
           </p>
           <button
             onClick={() => router.push("/profile")}
@@ -282,31 +497,45 @@ export default function Dashboard() {
 
         <h2 className="mt-4 mb-3 font-serif text-lg">Pengumuman</h2>
         <div className="pt-3">
-          {dataPengumuman.map((item, i) => (
-            <article
-              key={item.id}
-              className={`relative min-h-[150px] cursor-pointer rounded-xl border p-4 shadow-md
-                transition-all duration-300 ease-out
-                ${i > 0 ? "-mt-10" : ""}
-                ${i % 2 === 0 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}
-                hover:z-20 hover:-translate-y-5 hover:rotate-0 hover:shadow-xl
-                ${warna[i % warna.length]}`}
-            >
-              <p className="text-xs opacity-70">
-                {item.tanggal.toLocaleDateString("id-ID", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </p>
-              <h3 className="mt-2 text-xl font-bold leading-tight">
-                {item.judul}
-              </h3>
-              <button className="mt-4 rounded-full border px-3 py-1 text-xs">
-                READ MORE
-              </button>
-            </article>
-          ))}
+          {loadingPengumuman ? (
+            <p className="py-4 text-center text-xs opacity-80">
+              Memuat pengumuman...
+            </p>
+          ) : pengumuman.length === 0 ? (
+            <p className="py-4 text-center text-xs opacity-80">
+              Belum ada pengumuman.
+            </p>
+          ) : (
+            pengumuman.map((item, i) => (
+              <article
+                key={item._id ?? item.id ?? i}
+                onClick={() => router.push("/pengumuman")}
+                className={`relative min-h-[150px] cursor-pointer rounded-xl border p-4 shadow-md
+                  transition-all duration-300 ease-out
+                  ${i > 0 ? "-mt-10" : ""}
+                  ${i % 2 === 0 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}
+                  hover:z-20 hover:-translate-y-5 hover:rotate-0 hover:shadow-xl
+                  ${warna[i % warna.length]}`}
+              >
+                <p className="text-xs opacity-70">
+                  {formatTanggalPengumuman(item.Tanggal)}
+                </p>
+                <h3 className="mt-2 text-xl font-bold leading-tight">
+                  {item.Judul ?? "-"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push("/pengumuman");
+                  }}
+                  className="mt-4 rounded-full border px-3 py-1 text-xs"
+                >
+                  READ MORE
+                </button>
+              </article>
+            ))
+          )}
         </div>
       </aside>
     </div>

@@ -2,8 +2,8 @@ import mongoose from "mongoose";
 
 const nilaiSchema = new mongoose.Schema(
   {
-    nim: { type:String, required: true }, 
-    kode: { type: String, required: true,  trim: true },
+    nim: { type: String, required: true },
+    kode: { type: String, required: true, trim: true },
     TahunAjaran: { type: String, required: true, trim: true },
     Semester: { type: String, required: true, enum: ["Ganjil", "Genap"] },
     Status: { type: String, default: "B", trim: true },

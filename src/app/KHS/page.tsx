@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PrintStyles from "../components/Print";
-import { useCurrentNim } from "./data/useCurrentNim";
+import { useCurrentNim } from "../../lib/useCurrentNim";
 
 import {
   KHS_PATH,
@@ -32,19 +32,19 @@ const gap = 4;
 const TOTAL_SEMESTERS = 8;
 
 const RED_X = `url("data:image/svg+xml,${encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
+  '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
     '<path d="M5 5l14 14M19 5L5 19" stroke="white" stroke-width="6" stroke-linecap="round"/>' +
     '<path d="M5 5l14 14M19 5L5 19" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>' +
     "</svg>",
 )}") 12 12, not-allowed`;
 
 function chevron(first: boolean, last: boolean): string {
-    const right = last
-        ? "100% 0, 100% 100%"
-        : `calc(100% - ${point}px) 0, 100% 50%, calc(100% - ${point}px) 100%`;
-    
-    const left = first ? "" : `, ${point}px 50%`;
-    return `polygon(0 0, ${right}, 0 100%${left})`;
+  const right = last
+    ? "100% 0, 100% 100%"
+    : `calc(100% - ${point}px) 0, 100% 50%, calc(100% - ${point}px) 100%`;
+
+  const left = first ? "" : `, ${point}px 50%`;
+  return `polygon(0 0, ${right}, 0 100%${left})`;
 }
 
 export default function KhsPage() {
@@ -54,7 +54,7 @@ export default function KhsPage() {
   const [detailOpen, setDetailOpen] = useState(false);
   const [semesterId, setSemesterId] = useState<string | null>(null);
 
-    useEffect(() => {
+  useEffect(() => {
     if (!nim) return;
     let cancelled = false;
 
@@ -91,8 +91,8 @@ export default function KhsPage() {
   const timeline = [...semesters].reverse();
 
   const slots = Array.from(
-  { length: Math.max(TOTAL_SEMESTERS, timeline.length) },
-  (_, i) => timeline[i] ?? null,
+    { length: Math.max(TOTAL_SEMESTERS, timeline.length) },
+    (_, i) => timeline[i] ?? null,
   );
 
   function selectSemester(id: string) {
@@ -138,25 +138,29 @@ export default function KhsPage() {
                       disabled={locked}
                       onClick={() => slot && selectSemester(slot.id)}
                       aria-current={active ? "step" : undefined}
-                      aria-label={slot ? slot.label : `Semester ${i + 1} (belum dapat diakses)`}
+                      aria-label={
+                        slot
+                          ? slot.label
+                          : `Semester ${i + 1} (belum dapat diakses)`
+                      }
                       title={slot ? slot.label : "Belum dapat diakses"}
                       style={{
-                      clipPath: chevron(i === 0, i === slots.length - 1),
+                        clipPath: chevron(i === 0, i === slots.length - 1),
                         cursor: locked ? RED_X : undefined,
                       }}
                       className={`flex h-16 w-full items-center justify-center transition-colors ${
                         locked
-                        ? "bg-foreground/5"
-                        : active
-                          ? "bg-[#D72323] dark:bg-[#2F578A] hover:cursor-pointer"
-                          : "bg-foreground/15 hover:bg-foreground/30 focus-visible:bg-foreground/30 hover:cursor-pointer"
+                          ? "bg-foreground/5"
+                          : active
+                            ? "bg-[#D72323] dark:bg-[#2F578A] hover:cursor-pointer"
+                            : "bg-foreground/15 hover:bg-foreground/30 focus-visible:bg-foreground/30 hover:cursor-pointer"
                       }`}
-                     >
+                    >
                       <span
                         className={`text-3xl font-black ${
                           active
-                          ? "text-white [-webkit-text-stroke:2px_#ffffff]"
-                          : "text-transparent [-webkit-text-stroke:2px_#999999]"
+                            ? "text-white [-webkit-text-stroke:2px_#ffffff]"
+                            : "text-transparent [-webkit-text-stroke:2px_#999999]"
                         } ${locked ? "opacity-30" : ""}`}
                       >
                         {i + 1}

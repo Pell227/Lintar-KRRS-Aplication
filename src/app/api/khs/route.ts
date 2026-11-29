@@ -11,6 +11,9 @@ export async function GET(req: Request) {
     return NextResponse.json(await getSemesters(nim));
   } catch (err) {
     console.error(err);
-    return NextResponse.json({ error: "Gagal mengambil data" }, { status: 500 });
+    return NextResponse.json(
+      { error: "Gagal mengambil data" },
+      { status: 500 },
+    );
   }
 }
