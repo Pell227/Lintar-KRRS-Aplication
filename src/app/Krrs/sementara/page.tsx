@@ -49,21 +49,16 @@ export default function KrrsSementara() {
         setNimMahasiswa(mhs!.NIM);
 
         const krrsResponse = await fetch(
-          `/api/krrs?nim=${encodeURIComponent(mhs!.NIM)}`
+          `/api/krrs?nim=${encodeURIComponent(mhs!.NIM)}`,
         );
 
         const krrsResult = await krrsResponse.json();
 
         if (!krrsResponse.ok || !krrsResult.success) {
-          throw new Error(
-            krrsResult.message || "Gagal mengambil data KRRS."
-          );
+          throw new Error(krrsResult.message || "Gagal mengambil data KRRS.");
         }
 
-        if (
-          !krrsResult.data ||
-          !Array.isArray(krrsResult.data.mataKuliah)
-        ) {
+        if (!krrsResult.data || !Array.isArray(krrsResult.data.mataKuliah)) {
           setSelected([]);
           setCourses([]);
           return;
@@ -77,7 +72,7 @@ export default function KrrsSementara() {
 
         if (!response.ok || !result.success) {
           throw new Error(
-            result.message || "Gagal mengambil data mata kuliah."
+            result.message || "Gagal mengambil data mata kuliah.",
           );
         }
 
@@ -162,7 +157,7 @@ export default function KrrsSementara() {
           </p>
 
           <button
-            onClick={() => router.push("/krrs")}
+            onClick={() => router.push("/Krrs")}
             className="mt-6 rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
             style={{ backgroundColor: accentColor }}
           >
@@ -196,7 +191,9 @@ export default function KrrsSementara() {
           </p>
         </header>
 
-        <section className={`mb-6 grid gap-4 rounded-xl border p-5 shadow-lg shadow-black/5 sm:grid-cols-2 ${cardStyle}`}>
+        <section
+          className={`mb-6 grid gap-4 rounded-xl border p-5 shadow-lg shadow-black/5 sm:grid-cols-2 ${cardStyle}`}
+        >
           <div>
             <p className={`text-sm ${mutedText}`}>Mahasiswa</p>
             <p className="mt-1 font-semibold">{namaMahasiswa}</p>
@@ -279,17 +276,18 @@ export default function KrrsSementara() {
 
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row">
           <button
-            onClick={() => router.push("/krrs")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
-              ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
-              : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-              }`}
+            onClick={() => router.push("/Krrs")}
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
+              isDark
+                ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
+                : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
+            }`}
           >
             ← Kembali untuk Mengubah KRRS
           </button>
 
           <button
-            onClick={() => router.push("/krrs/cetak")}
+            onClick={() => router.push("/Krrs/cetak")}
             className="rounded-lg px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
             style={{ backgroundColor: accentColor }}
           >
