@@ -71,7 +71,7 @@ export default function HoloKtm(props: Props) {
           width={lebar}
           radius={16}
           preset="rainbow"
-          intensity={0.7}
+          intensity={0}
           edgeSparkle={0.6}
           frame={0}
           hoverScale={1}

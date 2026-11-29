@@ -59,7 +59,7 @@ const PRESETS: HoloPreset[] = [
   "gold",
 ];
 const PERSPECTIVE = 1100;
-const CARD_RATIO = 63 / 88;
+const CARD_RATIO = 85.6 / 54;
 
 const VERTEX = `#version 300 es
 in vec2 position;

@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { dataDosenPa } from "../data/datadash";
 
 import book from "../Assets/book.png";
-import profile from "../Assets/profile.jpg";
+import mainprof from "../Assets/mainprof.jpg";
 import { useTheme } from "../components/themeprovider";
 import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 
@@ -445,10 +445,14 @@ export default function Dashboard() {
       >
         <div className="flex flex-col items-center">
           <div
-            className="flex items-center justify-center rounded-full bg-slate-700 font-serif text-3xl text-white"
+            className="flex items-center justify-center overflow-hidden rounded-full bg-slate-700 font-serif text-3xl text-white"
             style={{ width: 80, height: 80 }}
           >
-            <img src={profile.src} alt="Profile" className="rounded-full" />
+            <img
+              src={mhs?.foto || mainprof.src}
+              alt="Profile"
+              className="h-full w-full rounded-full object-cover"
+            />
           </div>
           <p className="mt-1 font-serif text-lg">
             {loading ? "..." : (mhs?.Nama ?? "-")}

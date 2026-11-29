@@ -17,6 +17,7 @@ export interface MahasiswaAktif {
   namaortu: string;
   alamat: string;
   NoHp: string;
+  foto: string;
 }
 
 export function useMahasiswaAktif() {

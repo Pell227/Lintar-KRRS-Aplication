@@ -15,6 +15,7 @@ const mahasiswaSchema = new mongoose.Schema(
     namaortu: { type: String, trim: true },
     alamat: { type: String, trim: true },
     NoHp: { type: String, trim: true },
+    foto: { type: String, default: "" },
   },
   { timestamps: true },
 );
