@@ -1,7 +1,5 @@
 export const KHS_PATH = "/KHS";
 
-export const CURRENT_NIM = "2025535250166";
-
 export type Course = {
     id: string;
     nama: string;
@@ -43,8 +41,13 @@ export function nilaiAngka(c: Course): number {
     return (c.tugas + c.uts + c.uas) / 3;
 }
 
+const POIN: Record<string, number> = {
+    "A": 4, "A-": 3.7, "B+": 3.3, "B": 3, "B-": 2.7,
+    "C+": 2.3, "C": 2, "D": 1, "E": 0,
+};
+
 export function bobotKualitas(c: Course): number {
-    return c.sks * nilaiAngka(c);
+    return c.sks * (POIN[c.huruf.trim().toUpperCase()] ?? 0);
 }
 
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0);

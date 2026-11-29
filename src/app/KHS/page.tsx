@@ -1,11 +1,11 @@
 "use client";
 
-import { Printer } from "lucide-react";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PrintStyles from "../components/Print";
+import { useCurrentNim } from "./data/useCurrentNim";
+
 import {
-  CURRENT_NIM,
   KHS_PATH,
   bobotKualitas,
   nilaiAngka,
@@ -27,16 +27,38 @@ const columns = [
 ];
 
 const cell = "border border-foreground px-2 py-2";
+const point = 14;
+const gap = 4;
+const TOTAL_SEMESTERS = 8;
+
+const RED_X = `url("data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">' +
+    '<path d="M5 5l14 14M19 5L5 19" stroke="white" stroke-width="6" stroke-linecap="round"/>' +
+    '<path d="M5 5l14 14M19 5L5 19" stroke="#dc2626" stroke-width="3.5" stroke-linecap="round"/>' +
+    "</svg>",
+)}") 12 12, not-allowed`;
+
+function chevron(first: boolean, last: boolean): string {
+    const right = last
+        ? "100% 0, 100% 100%"
+        : `calc(100% - ${point}px) 0, 100% 50%, calc(100% - ${point}px) 100%`;
+    
+    const left = first ? "" : `, ${point}px 50%`;
+    return `polygon(0 0, ${right}, 0 100%${left})`;
+}
 
 export default function KhsPage() {
+  const nim = useCurrentNim();
   const [semesters, setSemesters] = useState<Semester[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [detailOpen, setDetailOpen] = useState(false);
   const [semesterId, setSemesterId] = useState<string | null>(null);
 
-  useEffect(() => {
+    useEffect(() => {
+    if (!nim) return;
     let cancelled = false;
-    fetch(`/api/khs?nim=${encodeURIComponent(CURRENT_NIM)}`)
+
+    fetch(`/api/khs?nim=${encodeURIComponent(nim)}`)
       .then((res) => {
         if (!res.ok) throw new Error("request failed");
         return res.json() as Promise<Semester[]>;
@@ -51,7 +73,7 @@ export default function KhsPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [nim]);
 
   if (failed) {
     return (
@@ -67,7 +89,11 @@ export default function KhsPage() {
 
   const semester = semesters.find((s) => s.id === semesterId) ?? semesters[0];
   const timeline = [...semesters].reverse();
-  const selectedIndex = timeline.findIndex((s) => s.id === semester.id);
+
+  const slots = Array.from(
+  { length: Math.max(TOTAL_SEMESTERS, timeline.length) },
+  (_, i) => timeline[i] ?? null,
+  );
 
   function selectSemester(id: string) {
     setSemesterId(id);
@@ -94,43 +120,46 @@ export default function KhsPage() {
         >
           <nav
             aria-label="Pilih semester"
-            className="-mx-12 -mt-12 overflow-x-auto border-b-2 border-foreground px-12 py-5 print:hidden"
+            className="-mx-12 -mt-12 overflow-x-auto rounded-t-[14px] border-b-2 border-foreground print:hidden"
           >
-            <ol className="flex min-w-max items-start">
-              {timeline.map((s, i) => {
-                const reached = i <= selectedIndex;
-                const active = i === selectedIndex;
+            <ol className="flex min-w-max">
+              {slots.map((slot, i) => {
+                const locked = slot === null;
+                const active = slot !== null && slot.id === semester.id;
 
                 return (
                   <li
-                    key={s.id}
-                    className="relative flex min-w-28 flex-1 flex-col items-center"
+                    key={slot?.id ?? `locked-${i}`}
+                    className="min-w-24 flex-1"
+                    style={{ marginLeft: i === 0 ? 0 : -(point - gap) }}
                   >
-                    {i > 0 && (
-                      <div
-                        className={`absolute right-1/2 top-4 h-0.5 w-full -translate-y-1/2 ${
-                          reached ? "bg-foreground" : "bg-foreground/25"
-                        }`}
-                      />
-                    )}
-
                     <button
                       type="button"
-                      onClick={() => selectSemester(s.id)}
+                      disabled={locked}
+                      onClick={() => slot && selectSemester(slot.id)}
                       aria-current={active ? "step" : undefined}
-                      className="relative z-10 flex flex-col items-center hover:cursor-pointer"
-                    >
+                      aria-label={slot ? slot.label : `Semester ${i + 1} (belum dapat diakses)`}
+                      title={slot ? slot.label : "Belum dapat diakses"}
+                      style={{
+                      clipPath: chevron(i === 0, i === slots.length - 1),
+                        cursor: locked ? RED_X : undefined,
+                      }}
+                      className={`flex h-16 w-full items-center justify-center transition-colors ${
+                        locked
+                        ? "bg-foreground/5"
+                        : active
+                          ? "bg-[#D72323] dark:bg-[#2F578A] hover:cursor-pointer"
+                          : "bg-foreground/15 hover:bg-foreground/30 focus-visible:bg-foreground/30 hover:cursor-pointer"
+                      }`}
+                     >
                       <span
-                        className={`flex h-8 w-8 items-center justify-center rounded-full border-2 border-foreground text-sm font-semibold ${
-                          reached ? "bg-foreground text-surface" : "bg-surface"
-                        } ${active ? "ring-4 ring-accent/40" : ""}`}
+                        className={`text-3xl font-black ${
+                          active
+                          ? "text-white [-webkit-text-stroke:2px_#ffffff]"
+                          : "text-transparent [-webkit-text-stroke:2px_#999999]"
+                        } ${locked ? "opacity-30" : ""}`}
                       >
                         {i + 1}
-                      </span>
-                      <span
-                        className={`mt-2 text-center text-xs ${active ? "font-semibold" : ""}`}
-                      >
-                        {s.label}
                       </span>
                     </button>
                   </li>
