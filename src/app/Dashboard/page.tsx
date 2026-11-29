@@ -12,6 +12,7 @@ import {
 import book from "../Assets/book.png";
 import profile from "../Assets/profile.jpg";
 import { useTheme } from "../components/themeprovider";
+import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 
 const warna = [
   "bg-[#D72323] text-white",
@@ -23,6 +24,7 @@ const hariKal = ["Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"];
 
 export default function Dashboard() {
   const router = useRouter();
+  const { mhs, loading } = useMahasiswaAktif();
   const now = new Date();
   const tahun = now.getFullYear();
   const bulan = now.getMonth();
@@ -49,9 +51,9 @@ export default function Dashboard() {
   const gradient = isDark
     ? "linear-gradient(to right, #82adca, #074a76)"
     : "linear-gradient(to right, #D72323, #F5EFE1)";
-  const textColor = isDark ? "text-white" : "text-black";
+  const textColor = isDark ? "text-white" : "text-white";
   const borderColor = isDark ? "border-white/40" : "border-black/20";
-  const innerBg = isDark ? "bg-white/10" : "bg-white";
+  const innerBg = isDark ? "bg-white/10 text-white" : "bg-white text-black";
   const subText = isDark ? "text-white/60" : "text-black/60";
 
   return (
@@ -63,10 +65,12 @@ export default function Dashboard() {
         >
           <div>
             <h1 className="font-serif text-3xl font-normal tracking-wide uppercase">
-              WELCOME BACK, {dataMahasiswa.Nama}!
+              WELCOME BACK,{" "}
+              {loading ? "..." : (mhs?.Nama ?? dataMahasiswa.Nama)}!
             </h1>
             <p className="mt-1 font-serif text-sm opacity-80">
-              {dataMahasiswa.NIM} · {dataMahasiswa.Prodi}
+              {mhs?.NIM ?? dataMahasiswa.NIM} ·{" "}
+              {mhs?.Jurusan ?? dataMahasiswa.Prodi}
             </p>
           </div>
           <img
@@ -231,7 +235,9 @@ export default function Dashboard() {
           >
             <img src={profile.src} className="rounded-full"></img>
           </div>
-          <p className="mt-1 font-serif text-lg">{dataMahasiswa.Nama}</p>
+          <p className="mt-1 font-serif text-lg">
+            {loading ? "..." : (mhs?.Nama ?? dataMahasiswa.Nama)}
+          </p>
           <button
             onClick={() => router.push("/profile")}
             className={`mt-1 rounded-full border-2 px-4 py-0.5 font-serif text-base font-semibold ${borderColor} ${innerBg}`}

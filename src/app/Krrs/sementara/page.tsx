@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -115,7 +114,7 @@ export default function KrrsSementara() {
 
         if (Array.isArray(parsed)) {
           const validIds = parsed.filter((id) =>
-            courses.some((course) => course.id === id)
+            courses.some((course) => course.id === id),
           );
 
           setSelected(validIds);
@@ -129,12 +128,12 @@ export default function KrrsSementara() {
   }, []);
 
   const selectedCourses = courses.filter((course) =>
-    selected.includes(course.id)
+    selected.includes(course.id),
   );
 
   const totalCredits = selectedCourses.reduce(
     (total, course) => total + course.sks,
-    0
+    0,
   );
 
   const cardStyle = isDark
@@ -143,21 +142,15 @@ export default function KrrsSementara() {
 
   const mainText = isDark ? "text-white" : "text-black";
 
-  const mutedText = isDark
-    ? "text-white"
-    : "text-black/60";
+  const mutedText = isDark ? "text-white" : "text-black/60";
 
-  const borderStyle = isDark
-    ? "border-white/10"
-    : "border-black/10";
+  const borderStyle = isDark ? "border-white/10" : "border-black/10";
 
   const tableHeader = isDark
     ? "bg-[#252B35] text-white/80"
     : "bg-[#F3F4F6] text-[#374151]";
 
-  const hoverStyle = isDark
-    ? "hover:bg-white/5"
-    : "hover:bg-[#f5eded]";
+  const hoverStyle = isDark ? "hover:bg-white/5" : "hover:bg-[#f5eded]";
 
   const accentColor = isDark ? "#2F578A" : "#D72323";
 
@@ -179,13 +172,11 @@ export default function KrrsSementara() {
         <div
           className={`w-full max-w-md rounded-2xl border p-8 text-center shadow-lg ${cardStyle}`}
         >
-          <h1 className="text-xl font-bold">
-            KRRS Belum Tersedia
-          </h1>
+          <h1 className="text-xl font-bold">KRRS Belum Tersedia</h1>
 
           <p className={`mt-2 text-sm ${mutedText}`}>
-            Kamu belum memilih mata kuliah. Silakan kembali ke halaman
-            pengisian KRRS.
+            Kamu belum memilih mata kuliah. Silakan kembali ke halaman pengisian
+            KRRS.
           </p>
 
           <button
@@ -203,7 +194,6 @@ export default function KrrsSementara() {
   return (
     <main className={`min-h-screen px-4 py-8 sm:px-8 ${mainText}`}>
       <div className="mx-auto max-w-6xl">
-
         {/* Header */}
         <header
           className="mb-8 rounded-2xl px-6 py-7 text-white shadow-lg sm:px-8"
@@ -232,27 +222,17 @@ export default function KrrsSementara() {
           className={`mb-6 grid gap-4 rounded-xl border p-5 shadow-lg shadow-black/5 sm:grid-cols-2 ${cardStyle}`}
         >
           <div>
-            <p className={`text-sm ${mutedText}`}>
-              Mahasiswa
-            </p>
+            <p className={`text-sm ${mutedText}`}>Mahasiswa</p>
 
-            <p className="mt-1 font-semibold">
-              Azzarqy Fizran M Nasrun
-            </p>
+            <p className="mt-1 font-semibold">Azzarqy Fizran M Nasrun</p>
 
-            <p className={`text-sm ${mutedText}`}>
-              535250161
-            </p>
+            <p className={`text-sm ${mutedText}`}>535250161</p>
           </div>
 
           <div>
-            <p className={`text-sm ${mutedText}`}>
-              Semester Akademik
-            </p>
+            <p className={`text-sm ${mutedText}`}>Semester Akademik</p>
 
-            <p className="mt-1 font-semibold">
-              Ganjil 2026/2027
-            </p>
+            <p className="mt-1 font-semibold">Ganjil 2026/2027</p>
           </div>
         </section>
 
@@ -264,9 +244,7 @@ export default function KrrsSementara() {
             className={`flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4 ${borderStyle}`}
           >
             <div>
-              <h2 className="font-semibold">
-                Daftar Mata Kuliah
-              </h2>
+              <h2 className="font-semibold">Daftar Mata Kuliah</h2>
 
               <p className={`mt-1 text-sm ${mutedText}`}>
                 Berikut mata kuliah yang telah kamu pilih.
@@ -278,63 +256,38 @@ export default function KrrsSementara() {
             <table className="w-full min-w-[1000px] text-left text-sm">
               <thead className={tableHeader}>
                 <tr>
-                  <th className="px-5 py-3">
-                    Kode
-                  </th>
+                  <th className="px-5 py-3">Kode</th>
 
-                  <th className="px-4 py-3">
-                    Mata Kuliah
-                  </th>
+                  <th className="px-4 py-3">Mata Kuliah</th>
 
-                  <th className="px-4 py-3 text-center">
-                    SKS
-                  </th>
+                  <th className="px-4 py-3 text-center">SKS</th>
 
-                  <th className="px-4 py-3 text-center">
-                    Kelas
-                  </th>
+                  <th className="px-4 py-3 text-center">Kelas</th>
 
-                  <th className="px-4 py-3">
-                    Jadwal
-                  </th>
+                  <th className="px-4 py-3">Jadwal</th>
 
-                  <th className="px-4 py-3">
-                    Ruang
-                  </th>
+                  <th className="px-4 py-3">Ruang</th>
                 </tr>
               </thead>
 
               <tbody className={`divide-y ${borderStyle}`}>
                 {selectedCourses.map((course) => (
-                  <tr
-                    key={course.id}
-                    className={`transition ${hoverStyle}`}
-                  >
-                    <td
-                      className={`px-5 py-4 font-medium ${mutedText}`}
-                    >
+                  <tr key={course.id} className={`transition ${hoverStyle}`}>
+                    <td className={`px-5 py-4 font-medium ${mutedText}`}>
                       {course.id}
                     </td>
 
-                    <td className="px-4 py-4 font-semibold">
-                      {course.name}
-                    </td>
+                    <td className="px-4 py-4 font-semibold">{course.name}</td>
 
-                    <td className="px-4 py-4 text-center">
-                      {course.sks}
-                    </td>
+                    <td className="px-4 py-4 text-center">{course.sks}</td>
 
-                    <td className="px-4 py-4 text-center">
-                      {course.kelas}
-                    </td>
+                    <td className="px-4 py-4 text-center">{course.kelas}</td>
 
                     {/* Jadwal per sesi */}
                     <td className={`px-4 py-4 ${mutedText}`}>
                       <div className="flex flex-col gap-2 whitespace-nowrap">
                         {course.jadwal.map((sesi, index) => (
-                          <span key={index}>
-                            {sesi.waktu}
-                          </span>
+                          <span key={index}>{sesi.waktu}</span>
                         ))}
                       </div>
                     </td>
@@ -343,9 +296,7 @@ export default function KrrsSementara() {
                     <td className={`px-4 py-4 ${mutedText}`}>
                       <div className="flex flex-col gap-2 whitespace-nowrap">
                         {course.jadwal.map((sesi, index) => (
-                          <span key={index}>
-                            {sesi.ruang}
-                          </span>
+                          <span key={index}>{sesi.ruang}</span>
                         ))}
                       </div>
                     </td>
@@ -356,17 +307,11 @@ export default function KrrsSementara() {
           </div>
 
           {/* Total SKS */}
-          <div
-            className={`border-t px-5 py-4 ${borderStyle}`}
-          >
+          <div className={`border-t px-5 py-4 ${borderStyle}`}>
             <div>
-              <p className={`text-sm ${mutedText}`}>
-                Total SKS
-              </p>
+              <p className={`text-sm ${mutedText}`}>Total SKS</p>
 
-              <p className="mt-1 text-2xl font-bold">
-                {totalCredits} SKS
-              </p>
+              <p className="mt-1 text-2xl font-bold">{totalCredits} SKS</p>
             </div>
           </div>
         </section>

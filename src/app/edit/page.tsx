@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
-const NIM_AKTIF = "2025535250166";
+const NIM_AKTIF = "535250166";
 
 type FormData = {
   Nama: string;
