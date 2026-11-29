@@ -1,4 +1,4 @@
-import defaultFoto from "../Assets/profile.jpg";
+import defaultFoto from "../Assets/mainprof.jpg";
 
 interface KtmCardProps {
   nama?: string;
@@ -8,7 +8,6 @@ interface KtmCardProps {
   foto?: string;
 }
 
-// Kecilkan huruf otomatis kalau teksnya panjang, supaya tidak turun baris
 function ukuran(teks: string) {
   if (teks.length <= 26) return 20;
   if (teks.length <= 34) return 17;
@@ -65,7 +64,6 @@ export default function KtmCard({
         className="absolute left-[28px] top-[49px] h-[344px] w-[269px] rounded-xl border border-black object-cover"
       />
 
-      {/* Nama: rata bawah, kalau panjang tumbuh ke atas (tidak menimpa garis) */}
       <div className="absolute left-[342px] top-[84px] flex h-[90px] w-[453px] items-end pb-1">
         <span className="w-[120px] shrink-0 text-[20px] leading-[1.2]">
           NAMA
@@ -79,7 +77,6 @@ export default function KtmCard({
       </div>
       <div className="absolute left-[342px] top-[178px] w-[453px] border-t border-black" />
 
-      {/* Prodi & fakultas */}
       <div className="absolute left-[342px] top-[186px] w-[453px] text-[20px] leading-[35px]">
         <div className="flex items-center">
           <span className="w-[120px] shrink-0">PRODI</span>

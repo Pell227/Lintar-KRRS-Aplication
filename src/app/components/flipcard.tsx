@@ -180,7 +180,6 @@ const FlipCard: React.FC<FlipCardProps> = ({
         damping,
         restDelta: 0.05,
       });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [flipped]);
   useEffect(() => () => spin.current?.stop(), []);
   useEffect(() => {
