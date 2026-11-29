@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const nilaiSchema = new mongoose.Schema(
   {
     NIM: { type: String, required: true, trim: true, index: true },
-    TahunAjaran: { type: String, required: true, trim: true }, // "2025/2026"
+    TahunAjaran: { type: String, required: true, trim: true },
     Semester: { type: String, required: true, enum: ["Ganjil", "Genap"] },
     KodeMK: { type: String, required: true, trim: true },
     NamaMK: { type: String, required: true, trim: true },
