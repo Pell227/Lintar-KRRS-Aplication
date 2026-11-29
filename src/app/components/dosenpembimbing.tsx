@@ -125,6 +125,13 @@ export default function DosenPembimbing() {
                 <h3 className="mt-2 text-xl font-bold text-[#D72323] dark:text-[#76ABAE]">
                   {dosen.nama}
                 </h3>
+                
+                <a
+                  href={`mailto:${dosen.email}`}
+                  className="mt-1 block break-all text-sm font-medium text-[#D72323] hover:underline dark:text-[#76ABAE]"
+                >
+                  {dosen.email}
+                </a>
 
                 <div className="mt-4 inline-flex flex-col rounded-lg border border-[#D72323]/20 bg-white px-5 py-3 dark:border-[#76ABAE]/30 dark:bg-[#222831]">
                   <p className="text-xs text-gray-500 dark:text-gray-400">
