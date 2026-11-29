@@ -32,7 +32,7 @@ export default function HoverGifButton({
             <img
                 src={isHovered ? src : stillSrc}
                 alt=""
-                className="h-7 w-7 object-contain"
+                className="h-7 w-7 object-contain dark:invert"
             />
         </button>
     );
