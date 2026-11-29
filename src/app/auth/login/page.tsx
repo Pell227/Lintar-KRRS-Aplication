@@ -135,6 +135,15 @@ export default function Login() {
                 {loading ? "Memproses..." : "Masuk"}
               </button>
             </form>
+            <p className="mt-4 text-center text-sm text-slate-600">
+              Ingin ganti password?{" "}
+              <Link
+                href="/auth/change-password"
+                className="font-semibold text-[#861007] underline"
+              >
+                Ganti di sini
+              </Link>
+            </p>  
           </div>
 
           <p className="mt-6 text-center text-sm text-white">
