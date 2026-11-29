@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useState } from "react";
@@ -12,7 +11,6 @@ export default function AkademikPage() {
         <main className="min-h-screen bg-background p-6 text-foreground transition-colors duration-200">
             <div className="mx-auto max-w-7xl">
 
-                {/* Header */}
                 <div className="mb-8">
                     <h1 className="text-3xl font-bold text-accent">
                         Informasi Akademik
@@ -23,7 +21,6 @@ export default function AkademikPage() {
                     </p>
                 </div>
 
-                {/* Tab Navigasi */}
                 <div className="mb-6 flex flex-col gap-2 rounded-xl border border-border-color bg-surface p-2 shadow-sm sm:flex-row">
                     <button
                         onClick={() => setActiveTab("kalender")}
@@ -48,7 +45,6 @@ export default function AkademikPage() {
                     </button>
                 </div>
 
-                {/* Konten */}
                 <div className="rounded-xl border border-border-color bg-surface p-6 shadow-sm transition-colors duration-200">
                     {activeTab === "kalender" && <KalenderAkademik />}
 

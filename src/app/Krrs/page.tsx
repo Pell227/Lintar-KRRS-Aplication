@@ -37,8 +37,22 @@ export default function Krrs() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const [namaMahasiswa, setNamaMahasiswa] = useState("");
+  const [nimMahasiswa, setNimMahasiswa] = useState("");
+
   useEffect(() => {
     async function fetchCourses() {
+      const rawUser = localStorage.getItem("lintar-user");
+
+      if (!rawUser) {
+        router.replace("/auth/login");
+        return;
+      }
+
+      const user = JSON.parse(rawUser);
+
+      setNamaMahasiswa(user.Nama);
+      setNimMahasiswa(user.NIM);
       try {
         const response = await fetch("/api/matakuliah");
 
@@ -186,7 +200,7 @@ export default function Krrs() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          nim: "535250161",
+          nim: nimMahasiswa,
           mataKuliah: selected,
           semester: "Ganjil 2026/2027",
         }),
@@ -244,9 +258,9 @@ export default function Krrs() {
           <div>
             <p className={`text-sm ${mutedText}`}>Mahasiswa</p>
 
-            <p className="mt-1 font-semibold">Azzarqy Fizran M Nasrun</p>
+            <p className="mt-1 font-semibold">{namaMahasiswa}</p>
 
-            <p className={`text-sm ${mutedText}`}>535250161</p>
+            <p className={`text-sm ${mutedText}`}>{nimMahasiswa}</p>
           </div>
 
           <div>
@@ -319,9 +333,8 @@ export default function Krrs() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => toggleCourse(course.kode)}
-                            className={`h-4 w-4 rounded ${
-                              isDark ? "accent-[#2F578A]" : "accent-[#D72323]"
-                            }`}
+                            className={`h-4 w-4 rounded ${isDark ? "accent-[#2F578A]" : "accent-[#D72323]"
+                              }`}
                           />
                         </td>
                         <td className={`px-4 py-4 font-medium ${mutedText}`}>
@@ -363,11 +376,10 @@ export default function Krrs() {
           {error && courses.length > 0 && (
             <div
               role="alert"
-              className={`mx-5 mt-4 rounded-lg border px-4 py-3 text-sm ${
-                isDark
-                  ? "border-red-400/30 bg-red-400/10 text-red-300"
-                  : "border-red-200 bg-red-50 text-red-700"
-              }`}
+              className={`mx-5 mt-4 rounded-lg border px-4 py-3 text-sm ${isDark
+                ? "border-red-400/30 bg-red-400/10 text-red-300"
+                : "border-red-200 bg-red-50 text-red-700"
+                }`}
             >
               {error}
             </div>
@@ -385,9 +397,8 @@ export default function Krrs() {
             </div>
 
             <div
-              className={`mb-5 h-2 overflow-hidden rounded-full ${
-                isDark ? "bg-white/10" : "bg-black/10"
-              }`}
+              className={`mb-5 h-2 overflow-hidden rounded-full ${isDark ? "bg-white/10" : "bg-black/10"
+                }`}
             >
               <div
                 className="h-full rounded-full transition-all duration-300"
