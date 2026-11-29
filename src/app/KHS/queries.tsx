@@ -55,5 +55,5 @@ export async function getSemesters(nim: string): Promise<Semester[]> {
     NIM: nim.trim(),
   }).lean<AkademikOverride>();
 
-  return buildSemesters(rows, akademik);
+  return buildSemesters(rows);
 }

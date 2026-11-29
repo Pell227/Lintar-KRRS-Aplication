@@ -80,14 +80,18 @@ export default function CetakKrrs() {
           );
         }
 
+        const khsResponse = await fetch(`/api/khs?nim=${encodeURIComponent(nim)}`);
+        const khs = khsResponse.ok ? await khsResponse.json() : [];
+        const terbaru = Array.isArray(khs) ? khs[0] : undefined;
+
         setStudent({
           NIM: profileResult.NIM || nim,
           Nama: profileResult.Nama || mahasiswa.Nama || "",
           Fakultas: profileResult.Fakultas || "",
           Jurusan: profileResult.Jurusan || "",
-          ipk: profileResult.ipk ?? 0,
-          ips: profileResult.ips ?? 0,
-          sks: profileResult.sks ?? 0,
+          ipk: terbaru.ipk ?? 0,
+          ips: terbaru.ips ?? 0,
+          sks: terbaru?.kreditDiperoleh ?? 0,
         });
 
         const krrsResponse = await fetch(

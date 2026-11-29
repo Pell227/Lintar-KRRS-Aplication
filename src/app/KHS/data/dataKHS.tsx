@@ -40,7 +40,6 @@ export type NilaiRow = {
 export type AkademikOverride = {
   ipk: number;
   ips: number;
-  sks: number;
 };
 
 export function nilaiAngka(c: Course): number {
@@ -74,7 +73,6 @@ function order(row: NilaiRow): number {
 
 export function buildSemesters(
   rows: NilaiRow[],
-  akademik?: AkademikOverride | null,
 ): Semester[] {
   const groups = new Map<number, NilaiRow[]>();
   for (const row of rows) {
@@ -125,18 +123,7 @@ export function buildSemesters(
     });
   }
 
-  const semesters = result.reverse();
-
-  if (akademik && semesters.length > 0) {
-    semesters[0] = {
-      ...semesters[0],
-      ips: akademik.ips,
-      ipk: akademik.ipk,
-      kreditDiambil: akademik.sks,
-    };
-  }
-
-  return semesters;
+    return result.reverse();
 }
 
 export function findCourse(
