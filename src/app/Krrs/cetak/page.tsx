@@ -201,7 +201,7 @@ export default function CetakKrrs() {
           </p>
 
           <button
-            onClick={() => router.push("/krrs")}
+            onClick={() => router.push("/Krrs")}
             className="mt-6 rounded-lg px-5 py-2.5 text-sm font-semibold text-white"
             style={{ backgroundColor: accentColor }}
           >
@@ -326,7 +326,7 @@ export default function CetakKrrs() {
             >
               {isValid
                 ? `KRRS valid: ${totalCredits} SKS.`
-                : `KRRS belum valid: ${totalCredits} SKS. Batas pengambilan adalah 20–24 SKS.`}
+                : `KRRS belum valid: ${totalCredits} SKS. Batas pengambilan adalah 20-24 SKS.`}
             </div>
 
             <div className="overflow-x-auto">
@@ -434,7 +434,7 @@ export default function CetakKrrs() {
 
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row print:hidden">
           <button
-            onClick={() => router.push("/krrs/sementara")}
+            onClick={() => router.push("/Krrs/sementara")}
             className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
               isDark
                 ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
