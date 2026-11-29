@@ -26,7 +26,7 @@ export default function AnimatedPrinter() {
     <button
       onClick={handlePrint}
       aria-label="Print document"
-      className="relative flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 bg-background shadow-sm transition-colors focus:outline-none hover:cursor-pointer"
+      className="relative flex flex-col items-center justify-center p-4 rounded-xl border border-slate-200 bg-background dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800 shadow-sm transition-colors focus:outline-none hover:cursor-pointer"
     >
       <div className="relative flex flex-col items-center bg-background">
         <motion.div
@@ -34,7 +34,7 @@ export default function AnimatedPrinter() {
           transition={{ duration: 0.2 }}
           className="relative z-10 dark:invert"
         >
-          <Printer className="h-6 w-6" />
+          <Printer className="h-6 w-6 dark:invert" />
         </motion.div>
 
         <div className="absolute top-4 w-5 h-6 overflow-hidden pointer-events-none z-0">

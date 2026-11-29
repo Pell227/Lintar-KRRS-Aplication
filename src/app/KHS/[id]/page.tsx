@@ -1,22 +1,51 @@
-import Link from "next/link";
-import { notFound } from "next/navigation";
-import { CURRENT_NIM, KHS_PATH, bobotKualitas, findCourse, nilaiAngka } from "../data/dataKHS";
-import { getSemesters } from "../queries";
+'use client';
 
-export const dynamic = "force-dynamic";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams } from "next/navigation";
+import { KHS_PATH, bobotKualitas, findCourse, nilaiAngka, type Semester } from "../data/dataKHS";
+import { useCurrentNim } from "../data/useCurrentNim";
 
 const cell = "border border-foreground px-2 py-2";
 
-export default async function CourseDetailPage({
-    params,
-}: {
-    params: Promise<{ id: string }>;
-}) {
-    const { id } = await params;
-    const semesters = await getSemesters(CURRENT_NIM);
-    const found = findCourse(semesters, decodeURIComponent(id));
+export default function CourseDetailPage() {
+    const { id } = useParams<{ id: string }>();
+    const nim = useCurrentNim();
+    const [semesters, setSemesters] = useState<Semester[] | null>(null);
+    const [failed, setFailed] = useState(false);
 
-    if (!found) notFound();
+    useEffect(() => {
+        if (!nim) return;
+        let cancelled = false;
+
+        fetch(`/api/khs?nim=${encodeURIComponent(nim)}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("request failed");
+                return res.json() as Promise<Semester[]>;
+            })
+            .then((data) => {
+                if (!cancelled) setSemesters(data);
+            })
+            .catch(() => {
+                if (!cancelled) setFailed(true);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [nim]);
+
+    if (failed) {
+        return <p className="p-12 md:p-8 text-foreground">Gagal memuat data nilai.</p>;
+    }
+    if (!semesters) {
+        return <p className="p-12 md:p-8 text-foreground">Memuat data nilai...</p>;
+    }
+
+    const found = findCourse(semesters, decodeURIComponent(id));
+    if (!found) {
+        return <p className="p-12 md:p-8 text-foreground">Mata kuliah tidak ditemukan.</p>;
+    }
 
     const { course, semester } = found;
 
