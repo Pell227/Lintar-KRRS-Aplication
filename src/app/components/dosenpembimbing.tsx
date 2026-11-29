@@ -43,7 +43,6 @@ export default function DosenPembimbing() {
 
   return (
     <section className="mb-8">
-      {/* Header */}
       <div className="rounded-t-xl bg-[#D72323] px-6 py-5 dark:bg-[#76ABAE]">
         <p className="text-xs font-semibold tracking-wider text-red-100 dark:text-[#222831]/70">
           INFORMASI AKADEMIK
@@ -58,7 +57,6 @@ export default function DosenPembimbing() {
         </p>
       </div>
 
-      {/* Content */}
       <div className="rounded-b-xl border border-border-color bg-surface p-6 shadow-sm transition-colors duration-200">
         {loading && (
           <div className="py-10 text-center text-foreground/60">
