@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dataDosenPa } from "../data/datadash";
 
 import book from "../Assets/book.png";
 import mainprof from "../Assets/mainprof.jpg";
@@ -59,6 +58,18 @@ interface PengumumanItem {
   Isi?: string;
 }
 
+interface DosenPa {
+  _id: string;
+  nama: string;
+  idDosen: string;
+  email: string;
+  ruangan: string;
+  kodeTeams: string;
+  foto: string;
+  jadwalKonsultasi: string;
+  aktif: boolean;
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const { mhs, loading } = useMahasiswaAktif();
@@ -70,6 +81,7 @@ export default function Dashboard() {
     kehadiran: 0,
   });
   const [jadwal, setJadwal] = useState<JadwalItem[]>([]);
+  const [dosenPa, setDosenPa] = useState<DosenPa | null>(null);
   const [pengumuman, setPengumuman] = useState<PengumumanItem[]>([]);
   const [loadingDash, setLoadingDash] = useState(true);
   const [loadingPengumuman, setLoadingPengumuman] = useState(true);
@@ -101,8 +113,11 @@ export default function Dashboard() {
       fetch(`/api/jadwal-mahasiswa?nim=${nim}`).then((res) =>
         res.ok ? res.json() : null,
       ),
+      fetch(`/api/dosenpembimbing/${nim}`).then((res) =>
+        res.ok ? res.json() : null,
+      ),
     ])
-      .then(([dashData, jadwalData]) => {
+      .then(([dashData, jadwalData, dosenData]) => {
         if (dashData?.akademik) {
           setAkademik({
             ipk: dashData.akademik.ipk ?? 0,
@@ -129,6 +144,12 @@ export default function Dashboard() {
           setJadwal(gabungan);
         } else {
           setJadwal([]);
+        }
+
+        if (dosenData?.success && dosenData?.data?.dosen) {
+          setDosenPa(dosenData.data.dosen);
+        } else {
+          setDosenPa(null);
         }
       })
       .finally(() => setLoadingDash(false));
@@ -328,26 +349,50 @@ export default function Dashboard() {
           >
             <h2 className="mb-3 font-serif text-xl uppercase">Dosen Wali</h2>
             <div className={`rounded-xl p-4 ${innerBg}`}>
-              <p className="font-serif text-xl font-semibold">
-                {dataDosenPa.namadosen}
-              </p>
-              <p className="text-xs font-semibold">Dosen Pembimbing</p>
-              <p className={`text-xs ${subText}`}>NPD : {dataDosenPa.npd}</p>
+              {isLoadingAll ? (
+                <p className={`py-4 text-center text-xs ${subText}`}>
+                  Memuat data dosen...
+                </p>
+              ) : !dosenPa ? (
+                <p className={`py-4 text-center text-xs ${subText}`}>
+                  Informasi dosen pembimbing belum tersedia.
+                </p>
+              ) : (
+                <>
+                  <p className="font-serif text-xl font-semibold">
+                    {dosenPa.nama}
+                  </p>
+                  <p className="text-xs font-semibold">
+                    Dosen Pembimbing Akademik
+                  </p>
+                  <p className={`text-xs ${subText}`}>
+                    Kode Dosen : {dosenPa.idDosen}
+                  </p>
 
-              <ul className="mt-4 space-y-3 text-base font-medium">
-                <li className="flex items-center gap-3">
-                  <span>✉️</span>
-                  <span className="underline">{dataDosenPa.email}</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <span>📞</span>
-                  <span>{dataDosenPa.telp}</span>
-                </li>
-                <li className="flex items-center gap-3">
-                  <span>📍</span>
-                  <span>Gedung R LT 11</span>
-                </li>
-              </ul>
+                  <ul className="mt-4 space-y-3 text-sm font-medium">
+                    <li className="flex items-center gap-3">
+                      <span>✉️</span>
+                      <span className="break-all underline">
+                        {dosenPa.email || "-"}
+                      </span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <span>💬</span>
+                      <span>Teams: {dosenPa.kodeTeams || "-"}</span>
+                    </li>
+                    <li className="flex items-center gap-3">
+                      <span>📍</span>
+                      <span>{dosenPa.ruangan || "-"}</span>
+                    </li>
+                    {dosenPa.jadwalKonsultasi && (
+                      <li className="flex items-center gap-3">
+                        <span>🕒</span>
+                        <span>{dosenPa.jadwalKonsultasi}</span>
+                      </li>
+                    )}
+                  </ul>
+                </>
+              )}
             </div>
           </div>
 
