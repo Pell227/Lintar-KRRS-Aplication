@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
-import Akun, { cekPassword, teks } from "@/app/auth/akun";
+import Akun, { cekPassword, teks } from "@/models/akun";
 
 const gagal = (error: string, status = 400) =>
   NextResponse.json({ error }, { status });
