@@ -197,7 +197,7 @@ export default function Krrs() {
         throw new Error(result.message || "Gagal menyimpan KRRS.");
       }
 
-      router.push("/krrs/sementara");
+      router.push("/Krrs/sementara");
     } catch (err) {
       console.error("Gagal menyimpan KRRS:", err);
 
