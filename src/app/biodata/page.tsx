@@ -1,24 +1,22 @@
-import connectDB from "@/lib/mongodb";
-import Mahasiswa from "@/models/mahasiswa";
+"use client";
+
+import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 import BiodataCards from "../components/biodatacard";
 
-export const dynamic = "force-dynamic";
+export default function BiodataPage() {
+  const { mhs, loading } = useMahasiswaAktif();
 
-const NIM_AKTIF = "2025535250166";
-
-export default async function BiodataPage() {
-  await connectDB();
-  const mhs = await Mahasiswa.findOne({ NIM: NIM_AKTIF }).lean();
+  if (loading) {
+    return <p className="p-8">Memuat biodata...</p>;
+  }
 
   if (!mhs) {
     return <p className="p-8">Data mahasiswa belum ada di database.</p>;
   }
 
-  const data = JSON.parse(JSON.stringify(mhs));
-
   return (
     <main className="p-8">
-      <BiodataCards mhs={data} />
+      <BiodataCards mhs={mhs} />
     </main>
   );
 }

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -33,19 +32,49 @@ export default function CetakKrrs() {
   const [selected, setSelected] = useState<string[]>([]);
   const [loaded, setLoaded] = useState(false);
   const [error, setError] = useState("");
+  const [student, setStudent] = useState({ NIM: "", Nama: "", });
 
   useEffect(() => {
     async function loadData() {
       try {
-        const saved = localStorage.getItem(STORAGE_KEY);
+        const userData = localStorage.getItem("lintar-user");
 
-        if (saved) {
-          const parsed = JSON.parse(saved);
-
-          if (Array.isArray(parsed)) {
-            setSelected(parsed);
-          }
+        if (!userData) {
+          throw new Error("Data login mahasiswa tidak ditemukan");
         }
+
+        const user = JSON.parse(userData);
+
+        if (!user.NIM || !user.Nama) {
+          throw new Error("Identitas mahasiswa tidak lengkap");
+        }
+
+        setStudent({
+          NIM: user.NIM,
+          Nama: user.Nama,
+        });
+
+        const nim = user.NIM;
+
+        const krrsResponse = await fetch(`/api/krrs?nim=${nim}`);
+        const krrsResult = await krrsResponse.json();
+
+        if (!krrsResponse.ok || !krrsResult.success) {
+          throw new Error(
+            krrsResult.message || "Gagal mengambil data KRRS."
+          );
+        }
+
+        if (!krrsResult.data) {
+          setSelected([]);
+          setCourses([]);
+          return;
+        }
+
+        const selectedCodes: string[] =
+          krrsResult.data.mataKuliah;
+
+        setSelected(selectedCodes);
 
         const response = await fetch("/api/matakuliah");
         const result = await response.json();
@@ -57,6 +86,7 @@ export default function CetakKrrs() {
         }
 
         setCourses(result.data);
+
       } catch (err) {
         console.error("Gagal memuat data cetak KRRS:", err);
 
@@ -217,13 +247,13 @@ export default function CetakKrrs() {
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">NIM</span>
                   <span>:</span>
-                  <span>535250161</span>
+                  <span>{student.NIM}</span>
                 </div>
 
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">Nama</span>
                   <span>:</span>
-                  <span>Azzarqy Fizran M Nasrun</span>
+                  <span>{student.Nama}</span>
                 </div>
 
                 <div className="grid grid-cols-[100px_10px_1fr]">
@@ -255,11 +285,10 @@ export default function CetakKrrs() {
             </div>
 
             <div
-              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${
-                isValid
-                  ? "border-green-200 bg-green-50 text-green-700"
-                  : "border-red-200 bg-red-50 text-red-700"
-              }`}
+              className={`mb-4 rounded-md border p-3 text-xs font-medium print:hidden ${isValid
+                ? "border-green-200 bg-green-50 text-green-700"
+                : "border-red-200 bg-red-50 text-red-700"
+                }`}
             >
               {isValid
                 ? `KRRS valid: ${totalCredits} SKS.`
@@ -376,7 +405,7 @@ export default function CetakKrrs() {
 
               <ul className="list-disc space-y-1 pl-5">
                 <li>
-                  Nomor Registrasi Anda adalah 535250168.
+                  Nomor Registrasi Anda adalah {student.NIM}.
                 </li>
 
                 <li>
@@ -398,11 +427,10 @@ export default function CetakKrrs() {
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row print:hidden">
           <button
             onClick={() => router.push("/krrs/sementara")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
-              isDark
-                ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
-                : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-            }`}
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
+              ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
+              : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
+              }`}
           >
             ← Kembali ke KRRS Sementara
           </button>

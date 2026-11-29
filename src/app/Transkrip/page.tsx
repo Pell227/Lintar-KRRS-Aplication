@@ -18,6 +18,7 @@ export default function TranskripPage() {
     const nim = useCurrentNim();
     const [semesters, setSemesters] = useState<Semester[] | null>(null);
     const [failed, setFailed] = useState(false);
+    const [nama, setNama] = useState("");
 
     useEffect(() => {
         if (!nim) return;
@@ -34,6 +35,22 @@ export default function TranskripPage() {
             .catch(() => {
                 if (!cancelled) setFailed(true);
             });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [nim]);
+
+    useEffect(() => {
+        if (!nim) return;
+        let cancelled = false;
+
+        fetch(`/api/profile?nim=${encodeURIComponent(nim)}`)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((mhs) => {
+                if (!cancelled && mhs?.Nama) setNama(mhs.Nama);
+            })
+            .catch(() => {});
 
         return () => {
             cancelled = true;
@@ -66,7 +83,7 @@ export default function TranskripPage() {
                 <header className="grid grid-cols-12 items-start gap-4">
                     <div className="col-span-12 text-center md:col-span-6 md:col-start-4">
                         <h1 className="text-3xl font-semibold">Transkrip Nilai</h1>
-                        {/* <p className="text-xl">Nama : </p> */}
+                        <p className="text-xl">Nama : {nama}</p>
                         <p className="text-xl">NIM : {nim}</p>
                     </div>
                     <div className="col-span-12 flex justify-end md:col-span-3 print:hidden">

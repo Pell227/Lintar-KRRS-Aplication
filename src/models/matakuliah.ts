@@ -7,7 +7,6 @@ const jadwalSchema = new mongoose.Schema(
     mulai: { type: String, required: true },
     selesai: { type: String, required: true },
     ruang: { type: String, trim: true },
-    idDosen: { type: String, trim: true, default: "" },
   },
   { _id: false },
 );

@@ -20,7 +20,11 @@ export async function POST(req: Request) {
       return gagal("Email atau password salah.", 401);
     }
 
-    return NextResponse.json({ NIM: data.NIM, Nama: data.Nama });
+    return NextResponse.json({
+      NIM: data.NIM,
+      Nama: data.Nama,
+      Email: data.Email,
+    });
   } catch (err) {
     console.error("Gagal login:", err);
     return gagal("Server sedang bermasalah. Coba lagi sebentar lagi.", 500);

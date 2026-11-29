@@ -1,27 +1,49 @@
 import connectDB from "@/lib/mongodb";
 import Nilai from "@/models/nilai";
-import krrs from "@/models/matakuliah";
+import Matakuliah from "@/models/matakuliah";
 import { buildSemesters, type NilaiRow, type Semester } from "./data/dataKHS";
 
-type Mk = { kode: string; nama: string; sks: number};
+type NilaiDoc = {
+    nim: string;
+    kode: string;
+    TahunAjaran: string;
+    Semester: "Ganjil" | "Genap";
+    Status?: string;
+    Tugas: number;
+    UTS: number;
+    UAS: number;
+    Huruf?: string;
+    Ket?: string;
+};
+
+type Mk = { kode: string; nama: string; sks: number };
 
 export async function getSemesters(nim: string): Promise<Semester[]> {
     await connectDB();
 
-    const rows = await Nilai.find({ NIM: nim }).lean<NilaiRow[]>();
+    const docs = await Nilai.find({ nim: nim.trim() }).lean<NilaiDoc[]>();
 
-    const kodes = [...new Set(rows.map((r) => (r.KodeMK ?? "").trim()))];
-    const mk = await krrs.find({ kode: { $in: kodes } }).lean<Mk[]>();
+    const kodes = [...new Set(docs.map((d) => (d.kode ?? "").trim()))];
+    const mk = await Matakuliah.find({ kode: { $in: kodes } }).lean<Mk[]>();
     const byKode = new Map(mk.map((m) => [m.kode.trim(), m]));
 
-    const merged = rows.map((r) => {
-        const m = byKode.get((r.KodeMK ?? "").trim());
+    const rows: NilaiRow[] = docs.map((d) => {
+        const kode = (d.kode ?? "").trim();
+        const m = byKode.get(kode);
         return {
-            ...r,
-            NamaMK: m?.nama ?? r.KodeMK, // falls back to the code if not found
+            TahunAjaran: d.TahunAjaran,
+            Semester: d.Semester,
+            KodeMK: kode,
+            NamaMK: m?.nama ?? kode,
             SKS: m?.sks ?? 0,
+            Status: d.Status,
+            Tugas: d.Tugas,
+            UTS: d.UTS,
+            UAS: d.UAS,
+            Huruf: d.Huruf,
+            Ket: d.Ket,
         };
     });
 
-    return buildSemesters(merged);
+    return buildSemesters(rows);
 }
