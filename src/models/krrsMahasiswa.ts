@@ -31,7 +31,6 @@ const KrrsMahasiswaSchema = new Schema(
     }
 );
 
-// Satu NIM hanya boleh memiliki satu KRRS per semester
 KrrsMahasiswaSchema.index(
     { nim: 1, semester: 1 },
     { unique: true }
