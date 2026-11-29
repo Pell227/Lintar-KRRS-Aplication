@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useTheme } from "../../components/themeprovider";
+import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 
 interface Jadwal {
   sesi: number;
@@ -30,25 +31,45 @@ export default function KrrsSementara() {
   const [selected, setSelected] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [namaMahasiswa, setNamaMahasiswa] = useState("");
+  const [nimMahasiswa, setNimMahasiswa] = useState("");
+  const { mhs, loading: mahasiswaLoading } = useMahasiswaAktif();
 
   useEffect(() => {
+    if (mahasiswaLoading) return;
+
+    if (!mhs) {
+      setLoading(false);
+      return;
+    }
+
     async function loadData() {
       try {
-        const krrsResponse = await fetch("/api/krrs?nim=535250161");
+        setNamaMahasiswa(mhs!.Nama);
+        setNimMahasiswa(mhs!.NIM);
+
+        const krrsResponse = await fetch(
+          `/api/krrs?nim=${encodeURIComponent(mhs!.NIM)}`
+        );
+
         const krrsResult = await krrsResponse.json();
 
         if (!krrsResponse.ok || !krrsResult.success) {
-          throw new Error(krrsResult.message || "Gagal mengambil data KRRS.");
+          throw new Error(
+            krrsResult.message || "Gagal mengambil data KRRS."
+          );
         }
 
-        if (!krrsResult.data || !Array.isArray(krrsResult.data.mataKuliah)) {
+        if (
+          !krrsResult.data ||
+          !Array.isArray(krrsResult.data.mataKuliah)
+        ) {
           setSelected([]);
           setCourses([]);
           return;
         }
 
         const savedCourses: string[] = krrsResult.data.mataKuliah;
-
         setSelected(savedCourses);
 
         const response = await fetch("/api/matakuliah");
@@ -56,14 +77,13 @@ export default function KrrsSementara() {
 
         if (!response.ok || !result.success) {
           throw new Error(
-            result.message || "Gagal mengambil data mata kuliah.",
+            result.message || "Gagal mengambil data mata kuliah."
           );
         }
 
         setCourses(result.data);
       } catch (err) {
         console.error("Gagal memuat KRRS:", err);
-
         setError("Gagal mengambil data KRRS. Silakan muat ulang halaman.");
       } finally {
         setLoading(false);
@@ -71,7 +91,7 @@ export default function KrrsSementara() {
     }
 
     loadData();
-  }, []);
+  }, [mhs, mahasiswaLoading]);
 
   const selectedCourses = courses.filter((course) =>
     selected.includes(course.kode),
@@ -176,13 +196,11 @@ export default function KrrsSementara() {
           </p>
         </header>
 
-        <section
-          className={`mb-6 grid gap-4 rounded-xl border p-5 shadow-lg shadow-black/5 sm:grid-cols-2 ${cardStyle}`}
-        >
+        <section className={`mb-6 grid gap-4 rounded-xl border p-5 shadow-lg shadow-black/5 sm:grid-cols-2 ${cardStyle}`}>
           <div>
             <p className={`text-sm ${mutedText}`}>Mahasiswa</p>
-            <p className="mt-1 font-semibold">Azzarqy Fizran M Nasrun</p>
-            <p className={`text-sm ${mutedText}`}>535250161</p>
+            <p className="mt-1 font-semibold">{namaMahasiswa}</p>
+            <p className={`text-sm ${mutedText}`}>{nimMahasiswa}</p>
           </div>
 
           <div>
@@ -262,11 +280,10 @@ export default function KrrsSementara() {
         <div className="mt-6 flex flex-col justify-between gap-3 sm:flex-row">
           <button
             onClick={() => router.push("/krrs")}
-            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${
-              isDark
-                ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
-                : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
-            }`}
+            className={`rounded-lg border px-5 py-2.5 text-sm font-semibold transition ${isDark
+              ? "border-white/20 bg-white/5 text-white hover:bg-white/10"
+              : "border-black/15 bg-white text-black hover:bg-[#f5eded]"
+              }`}
           >
             ← Kembali untuk Mengubah KRRS
           </button>
