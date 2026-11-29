@@ -237,7 +237,7 @@ export default function KhsPage() {
 
             <div className="col-span-12 flex justify-end md:col-span-3 print:hidden">
               <HoverGifButton
-                src="/analytics.gif"
+                src="/analytic.gif"
                 stillSrc="/analytics.png"
                 alt={detailOpen ? "Tutup Detail" : "Detail"}
                 active={detailOpen}
