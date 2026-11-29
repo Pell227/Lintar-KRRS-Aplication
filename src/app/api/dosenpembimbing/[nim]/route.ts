@@ -2,6 +2,21 @@ import { NextResponse } from "next/server";
 import connectDB from "@/lib/mongodb";
 import Dosen from "@/models/dosen";
 
+const mappingDospem: Record<string, string> = {
+    "535250154": "10301014",
+    "535250158": "10301014",
+    "535250161": "10301014",
+
+    "535250166": "10301015",
+    "535250167": "10301015",
+    "535250168": "10301015",
+
+    "535250171": "10805002",
+    "535250175": "10805002",
+    "535250177": "10805002",
+    "535250187": "10805002",
+};
+
 export async function GET(
     request: Request,
     { params }: { params: Promise<{ nim: string }> },
@@ -11,21 +26,13 @@ export async function GET(
 
         const { nim } = await params;
 
-        let idDosen = "";
+        const idDosen = mappingDospem[nim];
 
-        const nomorNIM = Number(nim);
-
-        if (nomorNIM >= 535250154 && nomorNIM <= 535250166) {
-            idDosen = "10301014";
-        } else if (nomorNIM >= 535250167 && nomorNIM <= 535250171) {
-            idDosen = "10301015";
-        } else if (nomorNIM >= 535250175 && nomorNIM <= 535250187) {
-            idDosen = "10805002"; 
-        } else {
+        if (!idDosen) {
             return NextResponse.json(
                 {
                     success: false,
-                    message: "NIM tidak termasuk dalam rentang mapping dosen.",
+                    message: "NIM tidak termasuk dalam mapping dosen pembimbing.",
                 },
                 { status: 404 },
             );
@@ -52,6 +59,7 @@ export async function GET(
             success: true,
             data: {
                 nim,
+                idDosen,
                 dosen,
             },
         });
