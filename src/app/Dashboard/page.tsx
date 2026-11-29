@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { dataPengumuman, dataDosenPa } from "../data/datadash";
+import { dataDosenPa } from "../data/datadash";
 
 import book from "../Assets/book.png";
 import profile from "../Assets/profile.jpg";
@@ -51,6 +51,14 @@ interface JadwalItem {
   kelas: string;
 }
 
+interface PengumumanItem {
+  _id?: string;
+  id?: string;
+  Judul?: string;
+  Tanggal?: string;
+  Isi?: string;
+}
+
 export default function Dashboard() {
   const router = useRouter();
   const { mhs, loading } = useMahasiswaAktif();
@@ -62,7 +70,23 @@ export default function Dashboard() {
     kehadiran: 0,
   });
   const [jadwal, setJadwal] = useState<JadwalItem[]>([]);
+  const [pengumuman, setPengumuman] = useState<PengumumanItem[]>([]);
   const [loadingDash, setLoadingDash] = useState(true);
+  const [loadingPengumuman, setLoadingPengumuman] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/pengumuman")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const list = Array.isArray(data)
+          ? data
+          : Array.isArray(data?.data)
+            ? data.data
+            : [];
+        setPengumuman(list.slice(0, 3));
+      })
+      .finally(() => setLoadingPengumuman(false));
+  }, []);
 
   useEffect(() => {
     if (!mhs?.NIM) return;
@@ -171,6 +195,17 @@ export default function Dashboard() {
   const subText = isDark ? "text-white/60" : "text-black/60";
 
   const isLoadingAll = loading || loadingDash;
+
+  const formatTanggalPengumuman = (tgl?: string) => {
+    if (!tgl) return "-";
+    const parsed = new Date(tgl);
+    if (Number.isNaN(parsed.getTime())) return tgl;
+    return parsed.toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+    });
+  };
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
@@ -363,7 +398,6 @@ export default function Dashboard() {
           </div>
         </div>
 
-        {/* Kotak baru di bawahnya khusus Jadwal Besok */}
         <div
           className={`rounded-2xl p-4 border-solid border-2 ${borderColor} ${textColor}`}
           style={{ background: gradient }}
@@ -463,31 +497,45 @@ export default function Dashboard() {
 
         <h2 className="mt-4 mb-3 font-serif text-lg">Pengumuman</h2>
         <div className="pt-3">
-          {dataPengumuman.map((item, i) => (
-            <article
-              key={item.id}
-              className={`relative min-h-[150px] cursor-pointer rounded-xl border p-4 shadow-md
-                transition-all duration-300 ease-out
-                ${i > 0 ? "-mt-10" : ""}
-                ${i % 2 === 0 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}
-                hover:z-20 hover:-translate-y-5 hover:rotate-0 hover:shadow-xl
-                ${warna[i % warna.length]}`}
-            >
-              <p className="text-xs opacity-70">
-                {item.tanggal.toLocaleDateString("id-ID", {
-                  day: "numeric",
-                  month: "long",
-                  year: "numeric",
-                })}
-              </p>
-              <h3 className="mt-2 text-xl font-bold leading-tight">
-                {item.judul}
-              </h3>
-              <button className="mt-4 rounded-full border px-3 py-1 text-xs">
-                READ MORE
-              </button>
-            </article>
-          ))}
+          {loadingPengumuman ? (
+            <p className="py-4 text-center text-xs opacity-80">
+              Memuat pengumuman...
+            </p>
+          ) : pengumuman.length === 0 ? (
+            <p className="py-4 text-center text-xs opacity-80">
+              Belum ada pengumuman.
+            </p>
+          ) : (
+            pengumuman.map((item, i) => (
+              <article
+                key={item._id ?? item.id ?? i}
+                onClick={() => router.push("/pengumuman")}
+                className={`relative min-h-[150px] cursor-pointer rounded-xl border p-4 shadow-md
+                  transition-all duration-300 ease-out
+                  ${i > 0 ? "-mt-10" : ""}
+                  ${i % 2 === 0 ? "rotate-[0.6deg]" : "-rotate-[0.6deg]"}
+                  hover:z-20 hover:-translate-y-5 hover:rotate-0 hover:shadow-xl
+                  ${warna[i % warna.length]}`}
+              >
+                <p className="text-xs opacity-70">
+                  {formatTanggalPengumuman(item.Tanggal)}
+                </p>
+                <h3 className="mt-2 text-xl font-bold leading-tight">
+                  {item.Judul ?? "-"}
+                </h3>
+                <button
+                  type="button"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    router.push("/pengumuman");
+                  }}
+                  className="mt-4 rounded-full border px-3 py-1 text-xs"
+                >
+                  READ MORE
+                </button>
+              </article>
+            ))
+          )}
         </div>
       </aside>
     </div>

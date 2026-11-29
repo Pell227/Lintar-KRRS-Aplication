@@ -2,12 +2,8 @@
 
 import { useEffect, useState } from "react";
 import PrintStyles from "../components/Print";
-import {
-  CURRENT_NIM,
-  bobotKualitas,
-  nilaiAngka,
-  type Semester,
-} from "../KHS/data/dataKHS";
+import { bobotKualitas, nilaiAngka, type Semester } from "../KHS/data/dataKHS";
+import { useCurrentNim } from "../../lib/useCurrentNim";
 import AnimatedPrinter from "@/app/components/printer";
 
 const columns = [
@@ -25,12 +21,16 @@ const columns = [
 const cell = "border border-foreground px-2 py-2";
 
 export default function TranskripPage() {
+  const nim = useCurrentNim();
   const [semesters, setSemesters] = useState<Semester[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [nama, setNama] = useState("");
 
   useEffect(() => {
+    if (!nim) return;
+
     let cancelled = false;
-    fetch(`/api/khs?nim=${encodeURIComponent(CURRENT_NIM)}`)
+    fetch(`/api/khs?nim=${encodeURIComponent(nim)}`)
       .then((res) => {
         if (!res.ok) throw new Error("request failed");
         return res.json() as Promise<Semester[]>;
@@ -45,7 +45,23 @@ export default function TranskripPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [nim]);
+
+  useEffect(() => {
+    if (!nim) return;
+    let cancelled = false;
+
+    fetch(`/api/profile?nim=${encodeURIComponent(nim)}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((mhs) => {
+        if (!cancelled && mhs?.Nama) setNama(mhs.Nama);
+      })
+      .catch(() => {});
+
+    return () => {
+      cancelled = true;
+    };
+  }, [nim]);
 
   if (failed) {
     return (
@@ -78,7 +94,8 @@ export default function TranskripPage() {
         <header className="grid grid-cols-12 items-start gap-4">
           <div className="col-span-12 text-center md:col-span-6 md:col-start-4">
             <h1 className="text-3xl font-semibold">Transkrip Nilai</h1>
-            <p className="text-xl">NIM : {CURRENT_NIM}</p>
+            <p className="text-xl">Nama : {nama}</p>
+            <p className="text-xl">NIM : {nim}</p>
           </div>
           <div className="col-span-12 flex justify-end md:col-span-3 print:hidden">
             <AnimatedPrinter />
