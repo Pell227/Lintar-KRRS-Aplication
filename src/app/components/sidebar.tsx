@@ -22,6 +22,7 @@ const sidebar: Side[] = [
   { label: "KRRS", href: "/krrs", icon: "fa-solid fa-book-open" },
   { label: "Katalog", href: "/katalog", icon: "fa-solid fa-book" },
   { label: "KHS", href: "/KHS", icon: "fa-regular fa-id-card" },
+  { label: "Transkrip", href: "/Transkrip", icon: "fa-solid fa-file-lines" },
   { label: "Kalender", href: "/akademik", icon: "fa-solid fa-calendar" },
   { label: "FAQ", href: "/faq", icon: "fa-solid fa-question" },
   { label: "Logout", href: "/", icon: "fa-solid fa-right-from-bracket" },
