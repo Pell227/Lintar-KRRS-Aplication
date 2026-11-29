@@ -71,26 +71,23 @@ export default function Announcement() {
                     <hr className="border-t-2 border-foreground" />
                 </div>
 
-                <section className="grid grid-cols-12 gap-6">
-                    <div className="col-span-12 md:col-span-6 md:border-r-2 md:border-foreground md:pr-6">
-                        <img
-                            src={building.src}
-                            alt=""
-                        />
+                <section className="flow-root">
+                    <div className="mb-3 md:float-left md:mr-6 md:w-1/2 md:border-r-2 md:border-foreground md:pr-6">
+                        <img src={building.src} alt="" />
                     </div>
-                    <div className="col-span-12 md:col-span-6">
-                        {failed && <p className="my-3">Gagal memuat pengumuman.</p>}
-                        {!failed && !items && <p className="my-3">Memuat pengumuman...</p>}
-                        {items && items.length === 0 && <p className="my-3">Belum ada berita</p>}
-                        {items?.map((item) => (
-                            <article key={item._id} className="my-3">
-                                <h2 className="font-semibold">
-                                    <TextReveal>{item.Judul}</TextReveal></h2>
-                                <p className="text-sm opacity-70">{formatDate(item.Tanggal)}</p>
-                                <p><TextReveal>{item.Isi}</TextReveal></p>
-                            </article>
-                        ))}
-                    </div>
+
+                    {failed && <p className="my-3">Gagal memuat pengumuman.</p>}
+                    {!failed && !items && <p className="my-3">Memuat pengumuman...</p>}
+                    {items && items.length === 0 && <p className="my-3">Belum ada pengumuman.</p>}
+
+                    {items?.map((item) => (
+                        <article key={item._id} className="my-3">
+                            <h2 className="font-semibold">
+                                <TextReveal>{item.Judul}</TextReveal></h2>
+                            <p className="text-sm opacity-70">{formatDate(item.Tanggal)}</p>
+                            <p><TextReveal>{item.Isi}</TextReveal></p>
+                        </article>
+                    ))}
                 </section>
         </div>
     </div>
