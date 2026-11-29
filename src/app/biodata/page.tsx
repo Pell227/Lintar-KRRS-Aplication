@@ -9,7 +9,6 @@ export default function BiodataPage() {
   if (loading) {
     return <p className="p-8">Memuat biodata...</p>;
   }
-
   if (!mhs) {
     return <p className="p-8">Data mahasiswa belum ada di database.</p>;
   }

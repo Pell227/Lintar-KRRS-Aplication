@@ -54,12 +54,11 @@ export default function KtmCard({
   return (
     <div className="relative h-[428px] w-[819px] max-w-none overflow-hidden rounded-2xl bg-white font-serif text-black shadow-lg">
       <div className="absolute inset-x-0 top-[1px] h-[63px] bg-[#D62525]" />
-
       <div className="absolute inset-x-0 bottom-0 h-[26px] bg-[#D62525]" />
       <div className="absolute bottom-0 left-[402px] right-0 h-[38px] rounded-tl-[24px] bg-[#D62525]" />
 
       <img
-        src={defaultFoto.src}
+        src={foto || defaultFoto.src}
         alt={`Foto ${nama}`}
         className="absolute left-[28px] top-[49px] h-[344px] w-[269px] rounded-xl border border-black object-cover"
       />

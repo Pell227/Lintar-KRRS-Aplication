@@ -44,7 +44,6 @@ export default function FAQAccordion() {
     setActiveId(activeId === id ? null : id);
   };
 
-  // Loading state
   if (loading) {
     return (
       <div className="py-10 text-center text-foreground/70">Memuat FAQ...</div>

@@ -3,9 +3,8 @@
 import { useTheme } from "../components/themeprovider";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import mainprof from "../Assets/mainprof.jpg";
 import Link from "next/link";
-
-const NIM_AKTIF = "535250166";
 
 type FormData = {
   Nama: string;
@@ -20,6 +19,7 @@ type FormData = {
   Ijazah: string;
   tglijazah: string;
   namaortu: string;
+  foto: string;
 };
 
 type FieldProps = {
@@ -65,10 +65,12 @@ const kosong: FormData = {
   Ijazah: "",
   tglijazah: "",
   namaortu: "",
+  foto: "",
 };
 
 export default function EditProfilePage() {
   const router = useRouter();
+  const [nimAktif, setNimAktif] = useState("");
   const [form, setForm] = useState<FormData>(kosong);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -77,7 +79,17 @@ export default function EditProfilePage() {
   const isDark = theme === "dark";
 
   useEffect(() => {
-    fetch(`/api/profile?nim=${NIM_AKTIF}`)
+    const raw = localStorage.getItem("lintar-user");
+    if (!raw) {
+      router.replace("/auth/login");
+      return;
+    }
+
+    const user = JSON.parse(raw);
+    const nim = user.NIM;
+    setNimAktif(nim);
+
+    fetch(`/api/profile?nim=${encodeURIComponent(nim)}`)
       .then((r) => r.json())
       .then((d) => {
         if (d.error) {
@@ -96,14 +108,39 @@ export default function EditProfilePage() {
             Ijazah: d.Ijazah ?? "",
             tglijazah: d.tglijazah ? d.tglijazah.slice(0, 10) : "",
             namaortu: d.namaortu ?? "",
+            foto: d.foto ?? "",
           });
         }
-        setLoading(false);
-      });
-  }, []);
+      })
+      .catch(() => setError("Gagal memuat data profil."))
+      .finally(() => setLoading(false));
+  }, [router]);
 
   const ubah = (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm({ ...form, [e.target.name]: e.target.value });
+  };
+
+  const handleUploadFoto = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement("canvas");
+        const max = 300;
+        const scale = Math.min(max / img.width, max / img.height, 1);
+        canvas.width = img.width * scale;
+        canvas.height = img.height * scale;
+        const ctx = canvas.getContext("2d");
+        ctx?.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const base64 = canvas.toDataURL("image/jpeg", 0.8);
+        setForm((prev) => ({ ...prev, foto: base64 }));
+      };
+      img.src = ev.target?.result as string;
+    };
+    reader.readAsDataURL(file);
   };
 
   const simpan = async (e: React.FormEvent) => {
@@ -111,25 +148,31 @@ export default function EditProfilePage() {
     setSaving(true);
     setError("");
 
-    const res = await fetch("/api/profile", {
-      method: "PUT",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        NIM: NIM_AKTIF,
-        ...form,
-        tgllahir: form.tgllahir || undefined,
-        tglijazah: form.tglijazah || undefined,
-      }),
-    });
-    const data = await res.json();
-    setSaving(false);
+    try {
+      const res = await fetch("/api/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          NIM: nimAktif,
+          ...form,
+          tgllahir: form.tgllahir || undefined,
+          tglijazah: form.tglijazah || undefined,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
 
-    if (!res.ok) {
-      setError(data.error ?? "Gagal menyimpan");
-      return;
+      if (!res.ok) {
+        setError(data.error ?? "Gagal menyimpan");
+        return;
+      }
+
+      router.push("/profile");
+      router.refresh();
+    } catch {
+      setError("Tidak bisa menghubungi server.");
+    } finally {
+      setSaving(false);
     }
-    router.push("/profile");
-    router.refresh();
   };
 
   if (loading) return <p className="p-8">Memuat data...</p>;
@@ -150,10 +193,27 @@ export default function EditProfilePage() {
       >
         <h1 className="font-serif text-2xl uppercase">Edit Profile</h1>
 
+        <div className="flex items-center gap-4">
+          <img
+            src={form.foto || mainprof.src}
+            alt="Preview Foto Profil"
+            className="h-20 w-20 rounded-full border-2 border-black/30 object-cover"
+          />
+          <label className="flex flex-col gap-1 text-sm font-semibold">
+            Foto Profil
+            <input
+              type="file"
+              accept="image/*"
+              onChange={handleUploadFoto}
+              className="text-xs font-normal file:mr-3 file:cursor-pointer file:rounded-full file:border-0 file:bg-[#D72323] file:px-4 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+            />
+          </label>
+        </div>
+
         <label className="flex flex-col gap-1 text-sm font-semibold">
           NIM
           <input
-            value={NIM_AKTIF}
+            value={nimAktif}
             disabled
             className={`rounded-lg border-2 px-3 py-2 font-normal ${
               isDark

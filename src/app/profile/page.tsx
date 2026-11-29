@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMahasiswaAktif } from "@/lib/useMahasiswaAktif";
 import HoloKtm from "../components/holoktm";
 import ProfileShell from "../components/profileshell";
+import mainprof from "../Assets/mainprof.jpg";
 
 export default function ProfilePage() {
   const { mhs, loading } = useMahasiswaAktif();
@@ -32,6 +33,7 @@ export default function ProfilePage() {
           prodi={mhs.Jurusan}
           fakultas={mhs.Fakultas}
           nim={mhs.NIM}
+          foto={mhs.foto || mainprof.src}
         />
       </Link>
     </ProfileShell>

@@ -62,25 +62,27 @@ export default function CetakKrrs() {
       return;
     }
 
+    const mahasiswa = mhs;
+
     async function loadData() {
       try {
-        const nim = mhs.NIM;
+        const nim = mahasiswa.NIM;
 
         const profileResponse = await fetch(
-          `/api/profile?nim=${encodeURIComponent(nim)}`
+          `/api/profile?nim=${encodeURIComponent(nim)}`,
         );
 
         const profileResult = await profileResponse.json();
 
         if (!profileResponse.ok) {
           throw new Error(
-            profileResult.error || "Gagal mengambil data mahasiswa."
+            profileResult.error || "Gagal mengambil data mahasiswa.",
           );
         }
 
         setStudent({
           NIM: profileResult.NIM || nim,
-          Nama: profileResult.Nama || mhs.Nama || "",
+          Nama: profileResult.Nama || mahasiswa.Nama || "",
           Fakultas: profileResult.Fakultas || "",
           Jurusan: profileResult.Jurusan || "",
           ipk: profileResult.ipk ?? 0,
@@ -89,15 +91,13 @@ export default function CetakKrrs() {
         });
 
         const krrsResponse = await fetch(
-          `/api/krrs?nim=${encodeURIComponent(nim)}`
+          `/api/krrs?nim=${encodeURIComponent(nim)}`,
         );
 
         const krrsResult = await krrsResponse.json();
 
         if (!krrsResponse.ok || !krrsResult.success) {
-          throw new Error(
-            krrsResult.message || "Gagal mengambil data KRRS."
-          );
+          throw new Error(krrsResult.message || "Gagal mengambil data KRRS.");
         }
 
         if (!krrsResult.data) {
@@ -107,7 +107,7 @@ export default function CetakKrrs() {
         }
 
         const selectedCodes: string[] = Array.isArray(
-          krrsResult.data.mataKuliah
+          krrsResult.data.mataKuliah,
         )
           ? krrsResult.data.mataKuliah
           : [];
@@ -119,7 +119,7 @@ export default function CetakKrrs() {
 
         if (!response.ok || !result.success) {
           throw new Error(
-            result.message || "Gagal mengambil data mata kuliah."
+            result.message || "Gagal mengambil data mata kuliah.",
           );
         }
 
@@ -130,7 +130,7 @@ export default function CetakKrrs() {
         setError(
           err instanceof Error
             ? err.message
-            : "Gagal mengambil data KRRS. Silakan muat ulang halaman."
+            : "Gagal mengambil data KRRS. Silakan muat ulang halaman.",
         );
       } finally {
         setLoaded(true);
@@ -141,16 +141,15 @@ export default function CetakKrrs() {
   }, [mhs, mahasiswaLoading]);
 
   const selectedCourses = courses.filter((course) =>
-    selected.includes(course.kode)
+    selected.includes(course.kode),
   );
 
   const totalCredits = selectedCourses.reduce(
     (total, course) => total + course.sks,
-    0
+    0,
   );
 
-  const isValid =
-    totalCredits >= 20 && totalCredits <= 24;
+  const isValid = totalCredits >= 20 && totalCredits <= 24;
 
   const accentColor = isDark ? "#2F578A" : "#D72323";
 
@@ -170,13 +169,9 @@ export default function CetakKrrs() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-2xl border border-black/10 bg-white p-8 text-center text-black shadow-lg">
-          <h1 className="text-xl font-bold">
-            Gagal Memuat KRRS
-          </h1>
+          <h1 className="text-xl font-bold">Gagal Memuat KRRS</h1>
 
-          <p className="mt-2 text-sm text-gray-600">
-            {error}
-          </p>
+          <p className="mt-2 text-sm text-gray-600">{error}</p>
 
           <button
             onClick={() => window.location.reload()}
@@ -194,13 +189,11 @@ export default function CetakKrrs() {
     return (
       <main className="flex min-h-screen items-center justify-center px-4">
         <div className="w-full max-w-md rounded-2xl border border-black/10 bg-white p-8 text-center text-black shadow-lg">
-          <h1 className="text-xl font-bold">
-            KRRS Belum Tersedia
-          </h1>
+          <h1 className="text-xl font-bold">KRRS Belum Tersedia</h1>
 
           <p className="mt-2 text-sm text-black/60">
-            Kamu belum memilih mata kuliah. Silakan kembali ke halaman
-            pengisian KRRS.
+            Kamu belum memilih mata kuliah. Silakan kembali ke halaman pengisian
+            KRRS.
           </p>
 
           <button
@@ -218,7 +211,6 @@ export default function CetakKrrs() {
   return (
     <main className="min-h-screen px-4 py-8 sm:px-8">
       <div className="mx-auto max-w-6xl">
-
         <header
           className="mb-8 rounded-2xl px-6 py-7 text-white shadow-lg sm:px-8 print:hidden"
           style={{
@@ -227,17 +219,13 @@ export default function CetakKrrs() {
               : "#D72323",
           }}
         >
-          <h1 className="mt-2 text-3xl font-bold">
-            Cetak KRRS
-          </h1>
-
+          <h1 className="mt-2 text-3xl font-bold">Cetak KRRS</h1>
           <p className="mt-2 text-white/85">
             Pastikan data Kartu Rencana Studi sudah benar sebelum dicetak.
           </p>
         </header>
 
         <section className="krrs-document relative overflow-hidden border border-black/10 bg-white p-6 text-black shadow-xl sm:p-10 print:border-0 print:p-0 print:shadow-none">
-
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <img
               src="/pngwing.com.png"
@@ -247,7 +235,6 @@ export default function CetakKrrs() {
           </div>
 
           <div className="relative z-10">
-
             <div className="relative flex items-center justify-center border-b-2 border-[#D72323] pb-3">
               <img
                 src="/pngwing.com.png"
@@ -259,11 +246,9 @@ export default function CetakKrrs() {
                 <h2 className="text-xl font-bold tracking-wide sm:text-2xl">
                   UNIVERSITAS TARUMANAGARA
                 </h2>
-
                 <p className="mt-1 text-[10px] text-gray-600 sm:text-xs">
                   Jl. Letjen S. Parman No. 1, Jakarta Barat, 11440
                 </p>
-
                 <p className="text-[10px] text-gray-600 sm:text-xs">
                   www.untar.ac.id
                 </p>
@@ -281,7 +266,6 @@ export default function CetakKrrs() {
             </div>
 
             <div className="mb-5 grid grid-cols-2 gap-x-8 gap-y-2 text-xs sm:text-sm">
-
               <div className="space-y-2">
                 <div className="grid grid-cols-[100px_10px_1fr]">
                   <span className="whitespace-nowrap">NIM</span>
@@ -345,26 +329,13 @@ export default function CetakKrrs() {
               <table className="w-full min-w-[850px] border-collapse text-[11px]">
                 <thead>
                   <tr className="bg-gray-100 text-center font-bold">
-                    <th className="border border-gray-500 px-2 py-2">
-                      Kode
-                    </th>
-
+                    <th className="border border-gray-500 px-2 py-2">Kode</th>
                     <th className="border border-gray-500 px-2 py-2">
                       Mata Kuliah
                     </th>
-
-                    <th className="border border-gray-500 px-2 py-2">
-                      SKS
-                    </th>
-
-                    <th className="border border-gray-500 px-2 py-2">
-                      Kls
-                    </th>
-
-                    <th className="border border-gray-500 px-2 py-2">
-                      Ruang
-                    </th>
-
+                    <th className="border border-gray-500 px-2 py-2">SKS</th>
+                    <th className="border border-gray-500 px-2 py-2">Kls</th>
+                    <th className="border border-gray-500 px-2 py-2">Ruang</th>
                     <th className="border border-gray-500 px-2 py-2">
                       Waktu Kuliah
                     </th>
@@ -377,25 +348,19 @@ export default function CetakKrrs() {
                       <td className="border border-gray-500 px-2 py-2 text-center">
                         {course.kode}
                       </td>
-
                       <td className="border border-gray-500 px-2 py-2">
                         {course.nama}
                       </td>
-
                       <td className="border border-gray-500 px-2 py-2 text-center">
                         {course.sks}
                       </td>
-
                       <td className="border border-gray-500 px-2 py-2 text-center">
                         {course.kelas}
                       </td>
-
                       <td className="border border-gray-500 px-2 py-2">
                         <div className="flex flex-col gap-1">
                           {course.jadwal?.map((sesi) => (
-                            <span key={sesi.sesi}>
-                              {sesi.ruang || "-"}
-                            </span>
+                            <span key={sesi.sesi}>{sesi.ruang || "-"}</span>
                           ))}
                         </div>
                       </td>
@@ -421,11 +386,9 @@ export default function CetakKrrs() {
                     >
                       Total SKS:
                     </td>
-
                     <td className="border border-gray-500 px-2 py-2 text-center">
                       {totalCredits}
                     </td>
-
                     <td
                       colSpan={3}
                       className="border border-gray-500 px-2 py-2"
@@ -445,23 +408,18 @@ export default function CetakKrrs() {
             <div className="my-4 border-t border-dotted border-gray-500" />
 
             <div className="text-[10px]">
-              <p className="mb-2 font-bold uppercase">
-                PERHATIAN
-              </p>
-
+              <p className="mb-2 font-bold uppercase">PERHATIAN</p>
               <ul className="list-disc space-y-1 pl-5">
+                <li>Nomor Registrasi Anda adalah {student.NIM}.</li>
+
                 <li>
-                  Nomor Registrasi Anda adalah {student.NIM}.
+                  Harap cetak dan simpan lembar ini dengan baik untuk keperluan
+                  administrasi akademik.
                 </li>
 
                 <li>
-                  Harap cetak dan simpan lembar ini dengan baik untuk
-                  keperluan administrasi akademik.
-                </li>
-
-                <li>
-                  KRRS ini merupakan bukti pengambilan mata kuliah pada
-                  semester berjalan.
+                  KRRS ini merupakan bukti pengambilan mata kuliah pada semester
+                  berjalan.
                 </li>
               </ul>
             </div>
@@ -563,11 +521,11 @@ export default function CetakKrrs() {
           }
 
           .krrs-document .border-b-2 {
-            border-bottom: 2px solid #D72323 !important;
+            border-bottom: 2px solid #d72323 !important;
           }
 
           .krrs-document .border-t-2 {
-            border-top: 2px solid #D72323 !important;
+            border-top: 2px solid #d72323 !important;
           }
 
           .krrs-document .border-t {
